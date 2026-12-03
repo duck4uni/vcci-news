@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PermissionGate } from "@/components/shared/permission-gate";
-import { Role, SYSTEM_ROLES } from "./types";
+import { Role, isSystemRole } from "./types";
 
 interface RoleCardProps {
   role: Role;
@@ -31,7 +31,7 @@ export function RoleCard({ role, onEdit, onDelete }: RoleCardProps) {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-semibold text-[#163b73]">{role.name}</h3>
-                {SYSTEM_ROLES.includes(role.name) && (
+                {isSystemRole(role) && (
                   <Badge
                     variant="outline"
                     className="border-slate-200 bg-slate-50 text-slate-700"
@@ -46,15 +46,15 @@ export function RoleCard({ role, onEdit, onDelete }: RoleCardProps) {
               <div className="mt-2 flex items-center gap-4 text-xs text-slate-500">
                 <span className="flex items-center gap-1">
                   <Users className="h-3 w-3" />
-                  {role.user_count || 0} người dùng
+                  {role._count?.users ?? 0} người dùng
                 </span>
-                <span>{role.permissions?.length || 0} quyền</span>
+                <span>{role._count?.permissions ?? role.permissions?.length ?? 0} quyền</span>
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-1">
-            <PermissionGate required="roles:write">
+            <PermissionGate module="ROLES" action="UPDATE">
               <Button
                 variant="ghost"
                 size="sm"
@@ -65,12 +65,12 @@ export function RoleCard({ role, onEdit, onDelete }: RoleCardProps) {
                 Sửa
               </Button>
             </PermissionGate>
-            <PermissionGate required="roles:delete">
+            <PermissionGate module="ROLES" action="DELETE">
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => onDelete(role)}
-                disabled={SYSTEM_ROLES.includes(role.name)}
+                disabled={isSystemRole(role)}
                 className="h-9 rounded-xl text-red-600 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
               >
                 <Trash2 className="mr-1 h-4 w-4" />
@@ -82,13 +82,13 @@ export function RoleCard({ role, onEdit, onDelete }: RoleCardProps) {
 
         {/* Permissions Preview */}
         <div className="mt-4 flex flex-wrap gap-2">
-          {(role.permissions || []).slice(0, 8).map((perm) => (
+          {(role.permissions || []).slice(0, 8).map(({ module, action }) => (
             <Badge
-              key={perm}
+              key={`${module}:${action}`}
               variant="outline"
               className="border-[#063e8e]/20 bg-[#f8fbff] text-xs"
             >
-              {perm}
+              {module}:{action}
             </Badge>
           ))}
           {(role.permissions?.length || 0) > 8 && (

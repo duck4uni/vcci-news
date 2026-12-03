@@ -5,6 +5,7 @@
  * Generated API documentation
  * OpenAPI spec version: 1.0.0
  */
+import type { RolePermissionItem } from './rolePermissionItem';
 
 export interface UserMeResponse {
   id?: string;
@@ -18,5 +19,6 @@ export interface UserMeResponse {
   created_at?: string;
   updated_at?: string;
   roles?: string[];
-  permissions?: string[];
+  /** Quyền hiệu lực của user (gộp từ mọi role), dạng {module, action} */
+  permissions?: RolePermissionItem[];
 }

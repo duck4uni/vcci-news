@@ -30,14 +30,22 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  DeleteApiV10RoleBulk200,
+  ApiResponse,
+  BadRequestResponse,
+  ConflictResponse,
+  ForbiddenResponse,
+  GetApiV10Role200,
+  GetApiV10RoleId200,
+  GetApiV10RoleIdPermission200,
   GetApiV10RoleParams,
-  PostApiV10RoleBody,
-  PostApiV10RoleBulk200,
-  ResponseGetAllData,
-  RoleBulkCreate,
-  RoleBulkDelete,
-  RoleUpdate
+  NotFoundResponse,
+  PostApiV10Role200,
+  PutApiV10RoleId200,
+  PutApiV10RoleIdPermission200,
+  RoleCreate,
+  RolePermissionsReplace,
+  RoleUpdate,
+  UnauthorizedResponse
 } from '../models';
 
 import { useCustomClient } from '../mutator/custom-client';
@@ -50,7 +58,7 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 /**
- * Retrieve a single role by its ID, including users assigned to this role
+ * Chi tiết role kèm permissions và số user đang giữ role. Yêu cầu `ROLES:READ`.
  * @summary Get role by ID
  */
 export const getApiV10RoleId = (
@@ -59,7 +67,7 @@ export const getApiV10RoleId = (
 ) => {
       
       
-      return useCustomClient<void>(
+      return useCustomClient<GetApiV10RoleId200>(
       {url: `/api/v1.0/role/${id}`, method: 'GET', signal
     },
       options);
@@ -81,7 +89,7 @@ export const getGetApiV10RoleIdQueryKey = (id?: string,) => {
     }
 
     
-export const getGetApiV10RoleIdInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleId>>>, TError = ErrorType<void>>(id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10RoleId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+export const getGetApiV10RoleIdInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleId>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>>(id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10RoleId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -100,10 +108,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiV10RoleIdInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10RoleId>>>
-export type GetApiV10RoleIdInfiniteQueryError = ErrorType<void>
+export type GetApiV10RoleIdInfiniteQueryError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>
 
 
-export function useGetApiV10RoleIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleId>>>, TError = ErrorType<void>>(
+export function useGetApiV10RoleIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleId>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>>(
  id: string, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10RoleId>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV10RoleId>>,
@@ -113,7 +121,7 @@ export function useGetApiV10RoleIdInfinite<TData = InfiniteData<Awaited<ReturnTy
       >, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10RoleIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleId>>>, TError = ErrorType<void>>(
+export function useGetApiV10RoleIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleId>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>>(
  id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10RoleId>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV10RoleId>>,
@@ -123,7 +131,7 @@ export function useGetApiV10RoleIdInfinite<TData = InfiniteData<Awaited<ReturnTy
       >, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10RoleIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleId>>>, TError = ErrorType<void>>(
+export function useGetApiV10RoleIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleId>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>>(
  id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10RoleId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -131,7 +139,7 @@ export function useGetApiV10RoleIdInfinite<TData = InfiniteData<Awaited<ReturnTy
  * @summary Get role by ID
  */
 
-export function useGetApiV10RoleIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleId>>>, TError = ErrorType<void>>(
+export function useGetApiV10RoleIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleId>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>>(
  id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10RoleId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient 
  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -148,7 +156,7 @@ export function useGetApiV10RoleIdInfinite<TData = InfiniteData<Awaited<ReturnTy
 /**
  * @summary Get role by ID
  */
-export const prefetchGetApiV10RoleIdInfiniteQuery = async <TData = Awaited<ReturnType<typeof getApiV10RoleId>>, TError = ErrorType<void>>(
+export const prefetchGetApiV10RoleIdInfiniteQuery = async <TData = Awaited<ReturnType<typeof getApiV10RoleId>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>>(
  queryClient: QueryClient, id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10RoleId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
 
   ): Promise<QueryClient> => {
@@ -162,7 +170,7 @@ export const prefetchGetApiV10RoleIdInfiniteQuery = async <TData = Awaited<Retur
 
 
 
-export const getGetApiV10RoleIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiV10RoleId>>, TError = ErrorType<void>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10RoleId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+export const getGetApiV10RoleIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiV10RoleId>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10RoleId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -181,10 +189,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiV10RoleIdQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10RoleId>>>
-export type GetApiV10RoleIdQueryError = ErrorType<void>
+export type GetApiV10RoleIdQueryError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>
 
 
-export function useGetApiV10RoleId<TData = Awaited<ReturnType<typeof getApiV10RoleId>>, TError = ErrorType<void>>(
+export function useGetApiV10RoleId<TData = Awaited<ReturnType<typeof getApiV10RoleId>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>>(
  id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10RoleId>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV10RoleId>>,
@@ -194,7 +202,7 @@ export function useGetApiV10RoleId<TData = Awaited<ReturnType<typeof getApiV10Ro
       >, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10RoleId<TData = Awaited<ReturnType<typeof getApiV10RoleId>>, TError = ErrorType<void>>(
+export function useGetApiV10RoleId<TData = Awaited<ReturnType<typeof getApiV10RoleId>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10RoleId>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV10RoleId>>,
@@ -204,7 +212,7 @@ export function useGetApiV10RoleId<TData = Awaited<ReturnType<typeof getApiV10Ro
       >, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10RoleId<TData = Awaited<ReturnType<typeof getApiV10RoleId>>, TError = ErrorType<void>>(
+export function useGetApiV10RoleId<TData = Awaited<ReturnType<typeof getApiV10RoleId>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10RoleId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -212,7 +220,7 @@ export function useGetApiV10RoleId<TData = Awaited<ReturnType<typeof getApiV10Ro
  * @summary Get role by ID
  */
 
-export function useGetApiV10RoleId<TData = Awaited<ReturnType<typeof getApiV10RoleId>>, TError = ErrorType<void>>(
+export function useGetApiV10RoleId<TData = Awaited<ReturnType<typeof getApiV10RoleId>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>>(
  id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10RoleId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -229,7 +237,7 @@ export function useGetApiV10RoleId<TData = Awaited<ReturnType<typeof getApiV10Ro
 /**
  * @summary Get role by ID
  */
-export const prefetchGetApiV10RoleIdQuery = async <TData = Awaited<ReturnType<typeof getApiV10RoleId>>, TError = ErrorType<void>>(
+export const prefetchGetApiV10RoleIdQuery = async <TData = Awaited<ReturnType<typeof getApiV10RoleId>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>>(
  queryClient: QueryClient, id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10RoleId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
 
   ): Promise<QueryClient> => {
@@ -244,7 +252,9 @@ export const prefetchGetApiV10RoleIdQuery = async <TData = Awaited<ReturnType<ty
 
 
 /**
- * Update a single role record by its ID
+ * Cập nhật tên/mô tả role. Nếu gửi `permissions` thì thay thế toàn bộ permissions (cùng transaction).
+Role hệ thống (`system_admin`, `admin`, `new`) không đổi tên được. Yêu cầu `ROLES:UPDATE`.
+
  * @summary Update role by ID
  */
 export const putApiV10RoleId = (
@@ -253,7 +263,7 @@ export const putApiV10RoleId = (
  options?: SecondParameter<typeof useCustomClient>,) => {
       
       
-      return useCustomClient<void>(
+      return useCustomClient<PutApiV10RoleId200>(
       {url: `/api/v1.0/role/${id}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
       data: roleUpdate
@@ -263,7 +273,7 @@ export const putApiV10RoleId = (
   
 
 
-export const getPutApiV10RoleIdMutationOptions = <TError = ErrorType<void>,
+export const getPutApiV10RoleIdMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | NotFoundResponse | ConflictResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiV10RoleId>>, TError,{id: string;data: BodyType<RoleUpdate>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof putApiV10RoleId>>, TError,{id: string;data: BodyType<RoleUpdate>}, TContext> => {
 
@@ -290,12 +300,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type PutApiV10RoleIdMutationResult = NonNullable<Awaited<ReturnType<typeof putApiV10RoleId>>>
     export type PutApiV10RoleIdMutationBody = BodyType<RoleUpdate>
-    export type PutApiV10RoleIdMutationError = ErrorType<void>
+    export type PutApiV10RoleIdMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | NotFoundResponse | ConflictResponse>
 
     /**
  * @summary Update role by ID
  */
-export const usePutApiV10RoleId = <TError = ErrorType<void>,
+export const usePutApiV10RoleId = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | NotFoundResponse | ConflictResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiV10RoleId>>, TError,{id: string;data: BodyType<RoleUpdate>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof putApiV10RoleId>>,
@@ -309,7 +319,7 @@ export const usePutApiV10RoleId = <TError = ErrorType<void>,
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * Delete a single role by its ID. Cannot delete system roles (system_admin).
+ * Xoá role (role_permissions/user_roles xoá theo cascade). Không xoá được role hệ thống (`system_admin`, `admin`, `new`). Yêu cầu `ROLES:DELETE`.
  * @summary Delete role by ID
  */
 export const deleteApiV10RoleId = (
@@ -317,7 +327,7 @@ export const deleteApiV10RoleId = (
  options?: SecondParameter<typeof useCustomClient>,) => {
       
       
-      return useCustomClient<void>(
+      return useCustomClient<ApiResponse>(
       {url: `/api/v1.0/role/${id}`, method: 'DELETE'
     },
       options);
@@ -325,7 +335,7 @@ export const deleteApiV10RoleId = (
   
 
 
-export const getDeleteApiV10RoleIdMutationOptions = <TError = ErrorType<void>,
+export const getDeleteApiV10RoleIdMutationOptions = <TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiV10RoleId>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof useCustomClient>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteApiV10RoleId>>, TError,{id: string}, TContext> => {
 
@@ -352,12 +362,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeleteApiV10RoleIdMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiV10RoleId>>>
     
-    export type DeleteApiV10RoleIdMutationError = ErrorType<void>
+    export type DeleteApiV10RoleIdMutationError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>
 
     /**
  * @summary Delete role by ID
  */
-export const useDeleteApiV10RoleId = <TError = ErrorType<void>,
+export const useDeleteApiV10RoleId = <TError = ErrorType<UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiV10RoleId>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof deleteApiV10RoleId>>,
@@ -371,94 +381,227 @@ export const useDeleteApiV10RoleId = <TError = ErrorType<void>,
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * Create multiple role records at once
- * @summary Bulk create roles
+ * Danh sách permissions đã gán cho role dạng `{module, action}`. Yêu cầu `ROLES:READ`.
+ * @summary Get role permissions
  */
-export const postApiV10RoleBulk = (
-    roleBulkCreate: BodyType<RoleBulkCreate>,
+export const getApiV10RoleIdPermission = (
+    id: string,
  options?: SecondParameter<typeof useCustomClient>,signal?: AbortSignal
 ) => {
       
       
-      return useCustomClient<PostApiV10RoleBulk200>(
-      {url: `/api/v1.0/role/bulk`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: roleBulkCreate, signal
+      return useCustomClient<GetApiV10RoleIdPermission200>(
+      {url: `/api/v1.0/role/${id}/permission`, method: 'GET', signal
     },
       options);
     }
   
 
 
-export const getPostApiV10RoleBulkMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV10RoleBulk>>, TError,{data: BodyType<RoleBulkCreate>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof postApiV10RoleBulk>>, TError,{data: BodyType<RoleBulkCreate>}, TContext> => {
 
-const mutationKey = ['postApiV10RoleBulk'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export const getGetApiV10RoleIdPermissionInfiniteQueryKey = (id?: string,) => {
+    return [
+    'infinite', `/api/v1.0/role/${id}/permission`
+    ] as const;
+    }
+
+export const getGetApiV10RoleIdPermissionQueryKey = (id?: string,) => {
+    return [
+    `/api/v1.0/role/${id}/permission`
+    ] as const;
+    }
+
+    
+export const getGetApiV10RoleIdPermissionInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV10RoleIdPermissionInfiniteQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>> = ({ signal }) => getApiV10RoleIdPermission(id, requestOptions, signal);
 
       
 
+      
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV10RoleBulk>>, {data: BodyType<RoleBulkCreate>}> = (props) => {
-          const {data} = props ?? {};
+   return  { queryKey, queryFn, enabled: !!(id),  retry: 3, retryDelay: 1000,  ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
 
-          return  postApiV10RoleBulk(data,requestOptions)
-        }
-
-        
+export type GetApiV10RoleIdPermissionInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>>
+export type GetApiV10RoleIdPermissionInfiniteQueryError = ErrorType<UnauthorizedResponse | ForbiddenResponse>
 
 
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PostApiV10RoleBulkMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV10RoleBulk>>>
-    export type PostApiV10RoleBulkMutationBody = BodyType<RoleBulkCreate>
-    export type PostApiV10RoleBulkMutationError = ErrorType<void>
-
-    /**
- * @summary Bulk create roles
+export function useGetApiV10RoleIdPermissionInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
+ id: string, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10RoleIdPermission>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10RoleIdPermission>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10RoleIdPermissionInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
+ id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10RoleIdPermission>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10RoleIdPermission>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10RoleIdPermissionInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
+ id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get role permissions
  */
-export const usePostApiV10RoleBulk = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV10RoleBulk>>, TError,{data: BodyType<RoleBulkCreate>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof postApiV10RoleBulk>>,
-        TError,
-        {data: BodyType<RoleBulkCreate>},
-        TContext
-      > => {
 
-      const mutationOptions = getPostApiV10RoleBulkMutationOptions(options);
+export function useGetApiV10RoleIdPermissionInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
+ id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient 
+ ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
- * Delete multiple role records by their IDs
- * @summary Bulk delete roles
+  const queryOptions = getGetApiV10RoleIdPermissionInfiniteQueryOptions(id,options)
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+/**
+ * @summary Get role permissions
  */
-export const deleteApiV10RoleBulk = (
-    roleBulkDelete: BodyType<RoleBulkDelete>,
+export const prefetchGetApiV10RoleIdPermissionInfiniteQuery = async <TData = Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
+ queryClient: QueryClient, id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetApiV10RoleIdPermissionInfiniteQueryOptions(id,options)
+
+  await queryClient.prefetchInfiniteQuery(queryOptions);
+
+  return queryClient;
+}
+
+
+
+export const getGetApiV10RoleIdPermissionQueryOptions = <TData = Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV10RoleIdPermissionQueryKey(id);
+
+  
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>> = ({ signal }) => getApiV10RoleIdPermission(id, requestOptions, signal);
+
+      
+
+      
+
+   return  { queryKey, queryFn, enabled: !!(id),  retry: 3, retryDelay: 1000,  ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiV10RoleIdPermissionQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>>
+export type GetApiV10RoleIdPermissionQueryError = ErrorType<UnauthorizedResponse | ForbiddenResponse>
+
+
+export function useGetApiV10RoleIdPermission<TData = Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10RoleIdPermission>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10RoleIdPermission>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10RoleIdPermission<TData = Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiV10RoleIdPermission>>,
+          TError,
+          Awaited<ReturnType<typeof getApiV10RoleIdPermission>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiV10RoleIdPermission<TData = Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get role permissions
+ */
+
+export function useGetApiV10RoleIdPermission<TData = Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+ , queryClient?: QueryClient 
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiV10RoleIdPermissionQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  query.queryKey = queryOptions.queryKey ;
+
+  return query;
+}
+
+/**
+ * @summary Get role permissions
+ */
+export const prefetchGetApiV10RoleIdPermissionQuery = async <TData = Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
+ queryClient: QueryClient, id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10RoleIdPermission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+
+  ): Promise<QueryClient> => {
+
+  const queryOptions = getGetApiV10RoleIdPermissionQueryOptions(id,options)
+
+  await queryClient.prefetchQuery(queryOptions);
+
+  return queryClient;
+}
+
+
+
+/**
+ * Thay thế toàn bộ permissions của role. FE gửi full danh sách, BE tự diff thêm/xoá rows.
+Mọi cặp module/action phải có trong registry (`GET /permission`), nếu không trả 400.
+Role `system_admin` phải giữ `ROLES:VIEW`, `ROLES:READ`, `ROLES:UPDATE` (chống tự khoá). Yêu cầu `ROLES:UPDATE`.
+
+ * @summary Replace role permissions
+ */
+export const putApiV10RoleIdPermission = (
+    id: string,
+    rolePermissionsReplace: BodyType<RolePermissionsReplace>,
  options?: SecondParameter<typeof useCustomClient>,) => {
       
       
-      return useCustomClient<DeleteApiV10RoleBulk200>(
-      {url: `/api/v1.0/role/bulk`, method: 'DELETE',
+      return useCustomClient<PutApiV10RoleIdPermission200>(
+      {url: `/api/v1.0/role/${id}/permission`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
-      data: roleBulkDelete
+      data: rolePermissionsReplace
     },
       options);
     }
   
 
 
-export const getDeleteApiV10RoleBulkMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiV10RoleBulk>>, TError,{data: BodyType<RoleBulkDelete>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof deleteApiV10RoleBulk>>, TError,{data: BodyType<RoleBulkDelete>}, TContext> => {
+export const getPutApiV10RoleIdPermissionMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiV10RoleIdPermission>>, TError,{id: string;data: BodyType<RolePermissionsReplace>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof putApiV10RoleIdPermission>>, TError,{id: string;data: BodyType<RolePermissionsReplace>}, TContext> => {
 
-const mutationKey = ['deleteApiV10RoleBulk'];
+const mutationKey = ['putApiV10RoleIdPermission'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -468,10 +611,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApiV10RoleBulk>>, {data: BodyType<RoleBulkDelete>}> = (props) => {
-          const {data} = props ?? {};
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiV10RoleIdPermission>>, {id: string;data: BodyType<RolePermissionsReplace>}> = (props) => {
+          const {id,data} = props ?? {};
 
-          return  deleteApiV10RoleBulk(data,requestOptions)
+          return  putApiV10RoleIdPermission(id,data,requestOptions)
         }
 
         
@@ -479,28 +622,28 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type DeleteApiV10RoleBulkMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiV10RoleBulk>>>
-    export type DeleteApiV10RoleBulkMutationBody = BodyType<RoleBulkDelete>
-    export type DeleteApiV10RoleBulkMutationError = ErrorType<void>
+    export type PutApiV10RoleIdPermissionMutationResult = NonNullable<Awaited<ReturnType<typeof putApiV10RoleIdPermission>>>
+    export type PutApiV10RoleIdPermissionMutationBody = BodyType<RolePermissionsReplace>
+    export type PutApiV10RoleIdPermissionMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>
 
     /**
- * @summary Bulk delete roles
+ * @summary Replace role permissions
  */
-export const useDeleteApiV10RoleBulk = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiV10RoleBulk>>, TError,{data: BodyType<RoleBulkDelete>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
+export const usePutApiV10RoleIdPermission = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | NotFoundResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiV10RoleIdPermission>>, TError,{id: string;data: BodyType<RolePermissionsReplace>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof deleteApiV10RoleBulk>>,
+        Awaited<ReturnType<typeof putApiV10RoleIdPermission>>,
         TError,
-        {data: BodyType<RoleBulkDelete>},
+        {id: string;data: BodyType<RolePermissionsReplace>},
         TContext
       > => {
 
-      const mutationOptions = getDeleteApiV10RoleBulkMutationOptions(options);
+      const mutationOptions = getPutApiV10RoleIdPermissionMutationOptions(options);
 
       return useMutation(mutationOptions, queryClient);
     }
     /**
- * Retrieve a list of roles with pagination, filtering and sorting
+ * Danh sách role (phân trang, lọc, sắp xếp) kèm permissions và số user/permission. Yêu cầu `ROLES:READ`.
  * @summary Get all roles
  */
 export const getApiV10Role = (
@@ -509,7 +652,7 @@ export const getApiV10Role = (
 ) => {
       
       
-      return useCustomClient<ResponseGetAllData>(
+      return useCustomClient<GetApiV10Role200>(
       {url: `/api/v1.0/role`, method: 'GET',
         params, signal
     },
@@ -532,7 +675,7 @@ export const getGetApiV10RoleQueryKey = (params?: GetApiV10RoleParams,) => {
     }
 
     
-export const getGetApiV10RoleInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Role>>>, TError = ErrorType<unknown>>(params?: GetApiV10RoleParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Role>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+export const getGetApiV10RoleInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Role>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(params?: GetApiV10RoleParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Role>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -551,10 +694,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiV10RoleInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10Role>>>
-export type GetApiV10RoleInfiniteQueryError = ErrorType<unknown>
+export type GetApiV10RoleInfiniteQueryError = ErrorType<UnauthorizedResponse | ForbiddenResponse>
 
 
-export function useGetApiV10RoleInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Role>>>, TError = ErrorType<unknown>>(
+export function useGetApiV10RoleInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Role>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
  params: undefined |  GetApiV10RoleParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Role>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV10Role>>,
@@ -564,7 +707,7 @@ export function useGetApiV10RoleInfinite<TData = InfiniteData<Awaited<ReturnType
       >, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10RoleInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Role>>>, TError = ErrorType<unknown>>(
+export function useGetApiV10RoleInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Role>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
  params?: GetApiV10RoleParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Role>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV10Role>>,
@@ -574,7 +717,7 @@ export function useGetApiV10RoleInfinite<TData = InfiniteData<Awaited<ReturnType
       >, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10RoleInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Role>>>, TError = ErrorType<unknown>>(
+export function useGetApiV10RoleInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Role>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
  params?: GetApiV10RoleParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Role>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -582,7 +725,7 @@ export function useGetApiV10RoleInfinite<TData = InfiniteData<Awaited<ReturnType
  * @summary Get all roles
  */
 
-export function useGetApiV10RoleInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Role>>>, TError = ErrorType<unknown>>(
+export function useGetApiV10RoleInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Role>>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
  params?: GetApiV10RoleParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Role>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient 
  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -599,7 +742,7 @@ export function useGetApiV10RoleInfinite<TData = InfiniteData<Awaited<ReturnType
 /**
  * @summary Get all roles
  */
-export const prefetchGetApiV10RoleInfiniteQuery = async <TData = Awaited<ReturnType<typeof getApiV10Role>>, TError = ErrorType<unknown>>(
+export const prefetchGetApiV10RoleInfiniteQuery = async <TData = Awaited<ReturnType<typeof getApiV10Role>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
  queryClient: QueryClient, params?: GetApiV10RoleParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Role>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
 
   ): Promise<QueryClient> => {
@@ -613,7 +756,7 @@ export const prefetchGetApiV10RoleInfiniteQuery = async <TData = Awaited<ReturnT
 
 
 
-export const getGetApiV10RoleQueryOptions = <TData = Awaited<ReturnType<typeof getApiV10Role>>, TError = ErrorType<unknown>>(params?: GetApiV10RoleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Role>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+export const getGetApiV10RoleQueryOptions = <TData = Awaited<ReturnType<typeof getApiV10Role>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(params?: GetApiV10RoleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Role>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -632,10 +775,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiV10RoleQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10Role>>>
-export type GetApiV10RoleQueryError = ErrorType<unknown>
+export type GetApiV10RoleQueryError = ErrorType<UnauthorizedResponse | ForbiddenResponse>
 
 
-export function useGetApiV10Role<TData = Awaited<ReturnType<typeof getApiV10Role>>, TError = ErrorType<unknown>>(
+export function useGetApiV10Role<TData = Awaited<ReturnType<typeof getApiV10Role>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
  params: undefined |  GetApiV10RoleParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Role>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV10Role>>,
@@ -645,7 +788,7 @@ export function useGetApiV10Role<TData = Awaited<ReturnType<typeof getApiV10Role
       >, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10Role<TData = Awaited<ReturnType<typeof getApiV10Role>>, TError = ErrorType<unknown>>(
+export function useGetApiV10Role<TData = Awaited<ReturnType<typeof getApiV10Role>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
  params?: GetApiV10RoleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Role>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV10Role>>,
@@ -655,7 +798,7 @@ export function useGetApiV10Role<TData = Awaited<ReturnType<typeof getApiV10Role
       >, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10Role<TData = Awaited<ReturnType<typeof getApiV10Role>>, TError = ErrorType<unknown>>(
+export function useGetApiV10Role<TData = Awaited<ReturnType<typeof getApiV10Role>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
  params?: GetApiV10RoleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Role>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -663,7 +806,7 @@ export function useGetApiV10Role<TData = Awaited<ReturnType<typeof getApiV10Role
  * @summary Get all roles
  */
 
-export function useGetApiV10Role<TData = Awaited<ReturnType<typeof getApiV10Role>>, TError = ErrorType<unknown>>(
+export function useGetApiV10Role<TData = Awaited<ReturnType<typeof getApiV10Role>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
  params?: GetApiV10RoleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Role>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -680,7 +823,7 @@ export function useGetApiV10Role<TData = Awaited<ReturnType<typeof getApiV10Role
 /**
  * @summary Get all roles
  */
-export const prefetchGetApiV10RoleQuery = async <TData = Awaited<ReturnType<typeof getApiV10Role>>, TError = ErrorType<unknown>>(
+export const prefetchGetApiV10RoleQuery = async <TData = Awaited<ReturnType<typeof getApiV10Role>>, TError = ErrorType<UnauthorizedResponse | ForbiddenResponse>>(
  queryClient: QueryClient, params?: GetApiV10RoleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Role>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
 
   ): Promise<QueryClient> => {
@@ -695,28 +838,28 @@ export const prefetchGetApiV10RoleQuery = async <TData = Awaited<ReturnType<type
 
 
 /**
- * Create a new role with permissions
+ * Tạo role mới, có thể gán luôn danh sách permissions (trong cùng transaction). Yêu cầu `ROLES:CREATE`.
  * @summary Create a new role
  */
 export const postApiV10Role = (
-    postApiV10RoleBody: BodyType<PostApiV10RoleBody>,
+    roleCreate: BodyType<RoleCreate>,
  options?: SecondParameter<typeof useCustomClient>,signal?: AbortSignal
 ) => {
       
       
-      return useCustomClient<void>(
+      return useCustomClient<PostApiV10Role200>(
       {url: `/api/v1.0/role`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: postApiV10RoleBody, signal
+      data: roleCreate, signal
     },
       options);
     }
   
 
 
-export const getPostApiV10RoleMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV10Role>>, TError,{data: BodyType<PostApiV10RoleBody>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof postApiV10Role>>, TError,{data: BodyType<PostApiV10RoleBody>}, TContext> => {
+export const getPostApiV10RoleMutationOptions = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | ConflictResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV10Role>>, TError,{data: BodyType<RoleCreate>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiV10Role>>, TError,{data: BodyType<RoleCreate>}, TContext> => {
 
 const mutationKey = ['postApiV10Role'];
 const {mutation: mutationOptions, request: requestOptions} = options ?
@@ -728,7 +871,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV10Role>>, {data: BodyType<PostApiV10RoleBody>}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV10Role>>, {data: BodyType<RoleCreate>}> = (props) => {
           const {data} = props ?? {};
 
           return  postApiV10Role(data,requestOptions)
@@ -740,18 +883,18 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type PostApiV10RoleMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV10Role>>>
-    export type PostApiV10RoleMutationBody = BodyType<PostApiV10RoleBody>
-    export type PostApiV10RoleMutationError = ErrorType<unknown>
+    export type PostApiV10RoleMutationBody = BodyType<RoleCreate>
+    export type PostApiV10RoleMutationError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | ConflictResponse>
 
     /**
  * @summary Create a new role
  */
-export const usePostApiV10Role = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV10Role>>, TError,{data: BodyType<PostApiV10RoleBody>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
+export const usePostApiV10Role = <TError = ErrorType<BadRequestResponse | UnauthorizedResponse | ForbiddenResponse | ConflictResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV10Role>>, TError,{data: BodyType<RoleCreate>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof postApiV10Role>>,
         TError,
-        {data: BodyType<PostApiV10RoleBody>},
+        {data: BodyType<RoleCreate>},
         TContext
       > => {
 
