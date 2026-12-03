@@ -143,7 +143,6 @@ export default function AdminTagsPage() {
         items={items}
         total={total}
         page={page}
-        totalPages={totalPages}
         onPageChange={handlePageChange}
         onEdit={openEdit}
         onDelete={setDeleteTarget}

@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminDataTable } from "@/components/admin/admin-data-table";
 import * as React from "react";
 import dayjs from "dayjs";
 import { toast } from "sonner";
@@ -8,14 +9,6 @@ import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminTableLayout } from "@/components/admin/admin-table-layout";
 import { ContactManagementDetailDialog } from "@/components/admin/contact-management-detail-dialog";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useQueryClient } from "@tanstack/react-query";
 import { useGetApiV10Contact, useDeleteApiV10ContactId } from "@/api/vcci-news/endpoints/contact";
 import { extractRows } from "@/lib/utils/admin-contact";
@@ -124,82 +117,84 @@ export default function AdminMembershipApplicationsPage() {
         }
         onSearchChange={setSearch}
       >
-        <div className="scrollbar overflow-x-auto">
-          <Table className="min-w-[1080px]">
-            <TableHeader>
-              <TableRow className="border-0 bg-[#063e8e] hover:bg-[#063e8e]">
-                <TableHead className="w-16 py-4 text-center text-white">STT</TableHead>
-                <TableHead className="py-4 text-center text-white">Tên công ty / tổ chức</TableHead>
-                <TableHead className="w-[210px] py-4 text-center text-white">Người liên hệ</TableHead>
-                <TableHead className="w-[180px] py-4 text-center text-white">Loại hội viên</TableHead>
-                <TableHead className="w-[220px] py-4 text-center text-white">Email</TableHead>
-                <TableHead className="w-[170px] py-4 text-center text-white">Ngày gửi</TableHead>
-                <TableHead className="w-[130px] py-4 text-center text-white">Thao tác</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {contactsQuery.isLoading ? (
-                Array.from({ length: 3 }).map((_, index) => (
-                  <TableRow key={`loading-${index}`}>
-                    <TableCell colSpan={7} className="px-4 py-4">
-                      <div className="h-10 animate-pulse rounded-xl bg-[#063e8e]/10" />
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : filteredItems.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="py-16 text-center text-gray-400">
-                    Không có đơn đăng ký hội viên nào
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filteredItems.map((item, index) => (
-                  <TableRow
-                    key={item.id}
-                    className={index % 2 === 0 ? "bg-white" : "bg-[#063e8e]/3"}
-                  >
-                    <TableCell className="py-3 text-center text-sm text-gray-500">
-                      {index + 1}
-                    </TableCell>
-                    <TableCell className="py-3 text-sm text-gray-800">
-                      <div className="space-y-1">
-                        <div className="font-semibold">{item.organizationName || "—"}</div>
-                        <div className="text-gray-600">{item.businessField || "—"}</div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="py-3 text-sm text-gray-700">
-                      <div className="space-y-1">
-                        <div className="font-medium text-gray-800">{item.contactName || "—"}</div>
-                        <div>{item.contactPhone || "—"}</div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="py-3 text-center">
-                      <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
-                        {item.membershipType || "—"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="py-3 text-sm text-gray-700">{item.contactEmail || "—"}</TableCell>
-                    <TableCell className="py-3 text-center text-sm text-gray-700">
-                      {formatDateTime(item.submittedAt)}
-                    </TableCell>
-                    <TableCell className="py-3 text-center">
-                      <AdminRowActions
-                        actions={[
-                          { kind: "view", label: "Xem chi tiết đơn", onClick: () => setDetailTarget(item) },
-                          {
-                            kind: "delete",
-                            label: "Xóa đơn đăng ký hội viên",
-                            onClick: () => setDeleteTarget(item),
-                          },
-                        ]}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <AdminDataTable
+          rows={filteredItems}
+          getRowKey={(item) => item.id}
+          isLoading={contactsQuery.isLoading}
+          loadingRowCount={3}
+          emptyText="Không có đơn đăng ký hội viên nào"
+          showIndex
+          tableClassName="min-w-[1080px]"
+          columns={[
+            {
+              key: "organization",
+              header: "Tên công ty / tổ chức",
+              cellClassName: "text-sm text-gray-800",
+              cell: (item) => (
+                <div className="space-y-1">
+                  <div className="font-semibold">{item.organizationName || "—"}</div>
+                  <div className="text-gray-600">{item.businessField || "—"}</div>
+                </div>
+              ),
+            },
+            {
+              key: "contact",
+              header: "Người liên hệ",
+              headerClassName: "w-[210px]",
+              cellClassName: "text-sm text-gray-700",
+              cell: (item) => (
+                <div className="space-y-1">
+                  <div className="font-medium text-gray-800">{item.contactName || "—"}</div>
+                  <div>{item.contactPhone || "—"}</div>
+                </div>
+              ),
+            },
+            {
+              key: "membershipType",
+              header: "Loại hội viên",
+              headerClassName: "w-[180px]",
+              align: "center",
+              cell: (item) => (
+                <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
+                  {item.membershipType || "—"}
+                </Badge>
+              ),
+            },
+            {
+              key: "email",
+              header: "Email",
+              headerClassName: "w-[220px]",
+              cellClassName: "text-sm text-gray-700",
+              cell: (item) => item.contactEmail || "—",
+            },
+            {
+              key: "submittedAt",
+              header: "Ngày gửi",
+              headerClassName: "w-[170px]",
+              align: "center",
+              cellClassName: "text-sm text-gray-700",
+              cell: (item) => formatDateTime(item.submittedAt),
+            },
+            {
+              key: "actions",
+              header: "Thao tác",
+              headerClassName: "w-[130px]",
+              align: "center",
+              cell: (item) => (
+                <AdminRowActions
+                  actions={[
+                    { kind: "view", label: "Xem chi tiết đơn", onClick: () => setDetailTarget(item) },
+                    {
+                      kind: "delete",
+                      label: "Xóa đơn đăng ký hội viên",
+                      onClick: () => setDeleteTarget(item),
+                    },
+                  ]}
+                />
+              ),
+            },
+          ]}
+        />
       </AdminTableLayout>
 
       <ContactManagementDetailDialog

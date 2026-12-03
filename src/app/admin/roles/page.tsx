@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Plus, Loader2 } from "lucide-react";
+import { Plus, Loader2, AlertCircle, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { NoPermissionMessage, PermissionGate } from "@/components/shared/permission-gate";
 import { usePermission } from "@/hooks/usePermission";
 import { buildPermissionSet, permissionSetToArray } from "@/config/permissions";
@@ -22,8 +23,9 @@ import {
 import { Role, EditForm, PermissionModuleDef } from "./_components/types";
 import { RoleCard } from "./_components/RoleCard";
 import { EditRoleDialog } from "./_components/EditRoleDialog";
+import { RolePermissionDialog } from "./_components/RolePermissionDialog";
 import { DeleteRoleDialog } from "./_components/DeleteRoleDialog";
-import { Pagination } from "./_components/Pagination";
+import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
 
 export default function RolesPage() {
   const canReadRoles = usePermission("ROLES", "READ");
@@ -31,6 +33,7 @@ export default function RolesPage() {
 
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [isPermDialogOpen, setIsPermDialogOpen] = useState(false);
   const [editForm, setEditForm] = useState<EditForm>({
     name: "",
     description: "",
@@ -41,17 +44,30 @@ export default function RolesPage() {
   const [currentPage, setCurrentPage] = useState(1);
 
   // Fetch roles
-  const { data: rolesData, isLoading } = useGetApiV10Role({
+  const {
+    data: rolesData,
+    isLoading,
+    error: rolesError,
+    refetch: refetchRoles,
+  } = useGetApiV10Role({
     page: currentPage,
     pageSize: 10,
   });
 
   // Registry quyền (module/action) từ BE - tĩnh theo bản deploy nên cache lâu
-  const { data: permissionData, isLoading: isLoadingModules } = useGetApiV10Permission({
+  const {
+    data: permissionData,
+    isLoading: isLoadingModules,
+    isSuccess: isModulesLoaded,
+    error: modulesError,
+    refetch: refetchModules,
+  } = useGetApiV10Permission({
     query: { enabled: canReadRoles, staleTime: Infinity },
   });
   const permissionModules =
     ((permissionData as unknown as { responseData?: PermissionModuleDef[] })?.responseData) ?? [];
+  const loadError = (rolesError ?? modulesError) as { message?: string } | null;
+  const permsEmpty = isModulesLoaded && permissionModules.length === 0;
 
   // Mutations
   const createRoleMutation = usePostApiV10Role();
@@ -70,14 +86,37 @@ export default function RolesPage() {
     setIsEditDialogOpen(true);
   };
 
-  const handleEditRole = (role: Role) => {
+  const loadRoleForm = (role: Role) => {
     setSelectedRole(role);
     setEditForm({
       name: role.name,
       description: role.description || "",
       permissions: buildPermissionSet(role.permissions),
     });
+  };
+
+  const handleEditRole = (role: Role) => {
+    loadRoleForm(role);
     setIsEditDialogOpen(true);
+  };
+
+  const handleEditPermissions = (role: Role) => {
+    loadRoleForm(role);
+    setIsPermDialogOpen(true);
+  };
+
+  // Tạo mới: bước 1 (thông tin) -> bước 2 (phân quyền). Sửa: lưu thông tin luôn.
+  const handleSubmitInfo = () => {
+    if (!editForm.name.trim()) {
+      toast.error("Vui lòng nhập tên vai trò");
+      return;
+    }
+    if (selectedRole) {
+      void handleSaveRole();
+      return;
+    }
+    setIsEditDialogOpen(false);
+    setIsPermDialogOpen(true);
   };
 
   const handleDeleteRole = (role: Role) => {
@@ -91,7 +130,7 @@ export default function RolesPage() {
       return;
     }
 
-    if (editForm.permissions.size === 0) {
+    if (isPermDialogOpen && editForm.permissions.size === 0) {
       toast.error("Vui lòng chọn ít nhất một quyền");
       return;
     }
@@ -120,6 +159,7 @@ export default function RolesPage() {
         toast.success("Tạo vai trò thành công!");
       }
       setIsEditDialogOpen(false);
+      setIsPermDialogOpen(false);
       queryClient.invalidateQueries({ queryKey: ["/api/v1.0/role"], exact: false });
       // Quyền của chính user có thể vừa đổi -> làm mới /auth/me
       requestCurrentUserRefresh();
@@ -167,6 +207,36 @@ export default function RolesPage() {
         </PermissionGate>
       </div>
 
+      {loadError && (
+        <Alert variant="destructive" className="rounded-xl">
+          <AlertCircle className="h-4 w-4" />
+          <AlertTitle>Không tải đủ danh sách vai trò và quyền</AlertTitle>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <span>{loadError.message || "Đã có lỗi xảy ra"}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-lg"
+              onClick={() => {
+                void refetchRoles();
+                void refetchModules();
+              }}
+            >
+              Thử lại
+            </Button>
+          </AlertDescription>
+        </Alert>
+      )}
+      {!loadError && permsEmpty && (
+        <Alert className="rounded-xl border-amber-200 bg-amber-50 text-amber-800 [&>svg]:text-amber-600">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>Danh mục quyền đang trống</AlertTitle>
+          <AlertDescription>
+            BE chưa trả về quyền nào; cần đồng bộ danh mục quyền trước khi phân quyền.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {/* Loading State */}
       {isLoading && (
         <div className="flex items-center justify-center py-10">
@@ -176,38 +246,50 @@ export default function RolesPage() {
 
       {/* Roles List */}
       {!isLoading && (
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 max-lg:gap-3">
           {roles.map((role) => (
             <RoleCard
               key={role.id}
               role={role}
               onEdit={handleEditRole}
+              onEditPermissions={handleEditPermissions}
               onDelete={handleDeleteRole}
             />
           ))}
         </div>
       )}
 
-      {roles.length === 0 && !isLoading && (
-        <div className="rounded-[20px] border border-[#063e8e]/10 bg-[#f8fbff] p-10 text-center">
+      {roles.length === 0 && !isLoading && !loadError && (
+        <div className="rounded-xl border border-[#063e8e]/10 bg-[#f8fbff] p-10 text-center">
           <p className="text-slate-500">Chưa có vai trò nào</p>
         </div>
       )}
 
       {/* Pagination */}
-      {totalRoles > 10 && (
-        <Pagination
-          currentPage={currentPage}
-          totalRoles={totalRoles}
-          isLoading={isLoading}
-          onPageChange={setCurrentPage}
-        />
-      )}
+      <AdminTablePagination
+        page={currentPage}
+        pageSize={10}
+        total={totalRoles}
+        onPageChange={setCurrentPage}
+        itemLabel="vai trò"
+        disabled={isLoading}
+      />
 
-      {/* Edit/Create Dialog */}
+      {/* Edit/Create Info Dialog */}
       <EditRoleDialog
         open={isEditDialogOpen}
         onOpenChange={setIsEditDialogOpen}
+        selectedRole={selectedRole}
+        editForm={editForm}
+        setEditForm={setEditForm}
+        onSubmit={handleSubmitInfo}
+        isPending={createRoleMutation.isPending || updateRoleMutation.isPending}
+      />
+
+      {/* Permission Dialog */}
+      <RolePermissionDialog
+        open={isPermDialogOpen}
+        onOpenChange={setIsPermDialogOpen}
         selectedRole={selectedRole}
         editForm={editForm}
         setEditForm={setEditForm}

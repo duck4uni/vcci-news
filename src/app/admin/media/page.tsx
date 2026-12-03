@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminTablePagination } from "@/components/admin/admin-table-pagination";
 import { useCallback, useEffect, useState } from "react";
 import {
   Image as ImageIcon,
@@ -10,7 +11,6 @@ import { toast } from "sonner";
 import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
 import { AdminTableLayout } from "@/components/admin/admin-table-layout";
 import Image from "next/image";
-import { Pagination } from "@/components/base/pagination";
 import { Button } from "@/components/ui/button";
 import {
   type CmsFileItem,
@@ -82,7 +82,6 @@ export default function AdminMediaPage() {
     setPage(1);
   }, [search]);
 
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const openCreate = () => {
     setDialogOpen(true);
@@ -210,19 +209,13 @@ export default function AdminMediaPage() {
           )}
         </div>
 
-        {totalPages > 1 ? (
-          <div className="flex flex-col gap-3 border-t border-[#063e8e]/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-sm text-gray-700">
-              Hiển thị {(page - 1) * PAGE_SIZE + 1} đến{" "}
-              {Math.min(page * PAGE_SIZE, total)} của {total} ảnh
-            </div>
-            <Pagination
-              page={page}
-              pageCount={totalPages}
-              onChangePage={setPage}
-            />
-          </div>
-        ) : null}
+        <AdminTablePagination
+          page={page}
+          pageSize={PAGE_SIZE}
+          total={total}
+          onPageChange={setPage}
+          itemLabel="ảnh"
+        />
       </AdminTableLayout>
 
       <MediaFormDialog

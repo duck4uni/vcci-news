@@ -6,9 +6,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ChevronDown,
-  Globe,
   ImagePlus,
   Layers,
+  LayoutDashboard,
   Mail,
   Megaphone,
   Network,
@@ -48,6 +48,11 @@ type NavItem = {
 
 // Navigation với permissions
 const navigation: NavItem[] = [
+  {
+    name: "Tổng quan",
+    href: "/admin/dashboard",
+    icon: LayoutDashboard,
+  },
   {
     name: "Cấu hình chung",
     href: "/admin/base-config",
@@ -110,8 +115,6 @@ const adminSystemMenu: NavItem[] = [
   },
 ];
 
-const membersReservedSegments = new Set(["fields", "regions"]);
-
 export function AdminSidebar() {
   const pathname = usePathname();
   const { close, isOpen } = useSidebarStore();
@@ -144,17 +147,7 @@ export function AdminSidebar() {
   };
 
   const isItemActive = React.useCallback(
-    (href: string) => {
-      if (href === "/admin/members") {
-        if (pathname === href) return true;
-        if (!pathname.startsWith(`${href}/`)) return false;
-
-        const nextSegment = pathname.slice(`${href}/`.length).split("/")[0];
-        return Boolean(nextSegment) && !membersReservedSegments.has(nextSegment);
-      }
-
-      return pathname === href || pathname.startsWith(`${href}/`);
-    },
+    (href: string) => pathname === href || pathname.startsWith(`${href}/`),
     [pathname]
   );
 
@@ -353,37 +346,9 @@ export function AdminSidebar() {
         </nav>
 
         {/* Footer */}
-        <div className="px-4 pb-5 pt-3">
-          {isOpen ? (
-            <div className="rounded-[28px] border border-white/80 bg-white/95 p-4 shadow-[0_14px_32px_rgba(6,62,142,0.08)]">
-              <Link
-                href="/"
-                onClick={handleMobileNavigate}
-                className="flex items-center gap-3 text-sm font-semibold text-[#063e8e] transition hover:opacity-80"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#edf4ff] text-[#063e8e]">
-                  <Globe className="h-4 w-4" />
-                </div>
-                <div>
-                  <div>Về trang chủ</div>
-                  <div className="mt-0.5 text-xs font-medium text-slate-500">Website công khai</div>
-                </div>
-              </Link>
-              <div className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                © 2026 VCCI HCM
-              </div>
-            </div>
-          ) : (
-            <Link
-              href="/"
-              onClick={handleMobileNavigate}
-              title="Về trang chủ"
-              className="mx-auto flex h-14 w-14 items-center justify-center rounded-[22px] border border-white/80 bg-white/95 text-[#063e8e] shadow-sm transition hover:bg-white"
-            >
-              <Globe className="h-5 w-5" />
-            </Link>
-          )}
-        </div>
+        {isOpen ? (
+          <div className="px-4 pb-5 pt-3 text-center text-xs text-slate-500">© 2026 VCCI HCM</div>
+        ) : null}
       </div>
     </aside>
   );

@@ -23,7 +23,6 @@ export const PERMISSION_MODULES = [
   "NEWSLETTER",
   "FILES",
   "ADVERTISEMENTS",
-  "MEMBERS",
   "ROLES",
   "USERS",
 ] as const;

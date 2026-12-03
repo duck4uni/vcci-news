@@ -1,10 +1,9 @@
 "use client";
 
+import { AdminDataTable } from "@/components/admin/admin-data-table";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  ChevronLeft,
-  ChevronRight,
   Plus,
   Star,
   Tag,
@@ -17,7 +16,6 @@ import { AdminStatsGrid } from "@/components/admin/admin-stats-grid";
 import { AdminTableLayout } from "@/components/admin/admin-table-layout";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Select,
   SelectContent,
@@ -25,14 +23,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import {
   useDeleteApiV10PostId,
   useGetApiV10Post,
@@ -401,226 +391,160 @@ export default function AdminNewsPage() {
           </div>
         }
       >
-        <div className="scrollbar overflow-x-auto">
-          <Table className="min-w-[1120px] table-fixed">
-            <TableHeader>
-              <TableRow className="border-0 bg-[#063e8e] hover:bg-[#063e8e]">
-                <TableHead className="w-[260px] py-4 text-center text-white">
-                  Tiêu đề
-                </TableHead>
-                <TableHead className="w-[140px] py-4 text-center text-white">
-                  Hình ảnh đại diện
-                </TableHead>
-                <TableHead className="w-[220px] py-4 text-center text-white">
-                  Loại / Danh mục
-                </TableHead>
-                <TableHead className="w-[170px] py-4 text-center text-white">
-                  Ngày xuất bản / Hết hạn
-                </TableHead>
-                <TableHead className="w-[150px] py-4 text-center text-white">
-                  Người tạo
-                </TableHead>
-                <TableHead className="w-[150px] py-4 text-center text-white">
-                  Cập nhật bởi
-                </TableHead>
-                <TableHead className="w-[130px] py-4 text-center text-white">
-                  Thao tác
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-
-            <TableBody>
-              {!ready ? (
-                <AdminNewsTableLoading />
-              ) : items.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="py-12 text-center text-sm text-gray-700">
-                    Không có bài viết nào phù hợp.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                items.map((item, index) => {
-                  const categoryNames = getDisplayCategoryNames(item, categoryOptions);
-                  const primaryCategoryName = categoryNames[0] ?? "\u2014";
-                  const extraCategoryCount = Math.max(categoryNames.length - 1, 0);
-
-                  return (
-                    <TableRow
-                      key={item.id}
-                      className={index % 2 === 0 ? "bg-white" : "bg-[#063e8e]/[0.03]"}
-                    >
-                      <TableCell className="py-4">
-                        <div className="space-y-2">
-                          <p className="line-clamp-2 text-sm font-semibold text-black">
-                            {item.title}
-                          </p>
-                          {item.type === "tintuc" && item.is_featured ? (
-                            <span className="inline-flex items-center rounded-full border border-[#063e8e]/20 bg-[#063e8e]/10 px-2.5 py-1 text-xs font-medium text-[#063e8e]">
-                              <Star className="mr-1.5 h-3.5 w-3.5 fill-current" />
-                              Tin nổi bật
-                            </span>
-                          ) : null}
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="text-center">
-                        <div className="relative mx-auto h-16 w-24 overflow-hidden rounded-xl border border-[#063e8e]/15 bg-[#063e8e]/[0.03]">
-                          {item.thumbnail ? (
-                            <Image
-                              src={item.thumbnail.url}
-                              alt={item.thumbnail.alt || item.thumbnail.name}
-                              fill
-                              className="object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-full items-center justify-center text-xs text-gray-700">
-                              Không có ảnh
-                            </div>
-                          )}
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="text-center">
-                        <div className="flex flex-col items-center gap-1">
-                          <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
-                            {ADMIN_NEWS_TYPE_LABELS[item.type]}
-                          </Badge>
-                          <span className="text-sm text-gray-700">
-                            {primaryCategoryName}
-                            {extraCategoryCount > 0 ? ` (+${extraCategoryCount})` : ""}
-                          </span>
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="text-center text-sm text-gray-700">
-                        <div className="flex flex-col gap-0.5">
-                          <span>{formatDateTime(item.published_at) || "—"}</span>
-                          <span className="text-gray-500">{formatDateTime(item.expired_at) || "—"}</span>
-                        </div>
-                      </TableCell>
-
-                      <TableCell className="text-center text-sm text-gray-700">
-                        {item.creator ? (
-                          <div className="flex flex-col gap-0.5">
-                            <span className="font-medium text-[#1f3768]">
-                              {item.creator.full_name}
-                            </span>
-                            <span className="text-gray-500">
-                              {formatDateTime(item.created_at) || "—"}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-gray-400">—</span>
-                        )}
-                      </TableCell>
-
-                      <TableCell className="text-center text-sm text-gray-700">
-                        {item.editor && item.editor.id ? (
-                          <div className="flex flex-col gap-0.5">
-                            <span className="font-medium text-[#1f3768]">
-                              {item.editor.full_name}
-                            </span>
-                            <span className="text-gray-500">
-                              {formatDateTime(item.updated_at) || "—"}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-gray-400">—</span>
-                        )}
-                      </TableCell>
-
-                      <TableCell className="text-center">
-                        <AdminRowActions
-                          actions={[
-                            {
-                              kind: item.is_hidden ? "hidden" : "visible",
-                              label: item.is_hidden
-                                ? "B\u00e0i vi\u1ebft \u0111ang \u1ea9n, b\u1ea5m \u0111\u1ec3 hi\u1ec3n th\u1ecb"
-                                : "B\u00e0i vi\u1ebft \u0111ang hi\u1ec3n th\u1ecb, b\u1ea5m \u0111\u1ec3 \u1ea9n",
-                              disabled: togglingVisibilityId === item.id,
-                              onClick: () => void handleToggleVisibility(item),
-                            },
-                            {
-                              kind: "edit",
-                              label: "Chỉnh sửa bài viết",
-                              onClick: () =>
-                                router.push(
-                                  `/admin/news/${item.id}?returnTo=${encodeURIComponent(listPath)}`,
-                                ),
-                            },
-                            {
-                              kind: "delete",
-                              label: "Xóa bài viết",
-                              onClick: () => setDeleteTarget(item),
-                            },
-                          ]}
-                        />
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
-        </div>
-
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-[#063e8e]/10 px-4 py-3">
-            <div className="text-sm text-gray-700">
-              Hiển thị {(page - 1) * pageSize + 1} đến{" "}
-              {Math.min(page * pageSize, total)} của {total} bài viết
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                className="h-8 w-8 border-[#063e8e]/15 bg-white text-[#063e8e] hover:bg-[#063e8e]/10"
-                onClick={() => handlePageChange(page - 1)}
-                disabled={page === 1}
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <div className="flex items-center gap-1">
-                {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-                  let pageNum;
-                  if (totalPages <= 5) {
-                    pageNum = i + 1;
-                  } else if (page <= 3) {
-                    pageNum = i + 1;
-                  } else if (page >= totalPages - 2) {
-                    pageNum = totalPages - 4 + i;
-                  } else {
-                    pageNum = page - 2 + i;
-                  }
-                  return (
-                    <Button
-                      key={pageNum}
-                      variant={page === pageNum ? "default" : "outline"}
-                      size="icon"
-                      className={
-                        page === pageNum
-                          ? "h-8 w-8 bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
-                          : "h-8 w-8 border-[#063e8e]/15 bg-white text-[#063e8e] hover:bg-[#063e8e]/10"
-                      }
-                      onClick={() => handlePageChange(pageNum)}
-                    >
-                      {pageNum}
-                    </Button>
-                  );
-                })}
-              </div>
-              <Button
-                variant="outline"
-                size="icon"
-                className="h-8 w-8 border-[#063e8e]/15 bg-white text-[#063e8e] hover:bg-[#063e8e]/10"
-                onClick={() => handlePageChange(page + 1)}
-                disabled={page === totalPages}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        )}
+        <AdminDataTable
+          rows={items}
+          getRowKey={(item) => item.id}
+          isLoading={!ready}
+          loadingRows={<AdminNewsTableLoading />}
+          emptyText="Không có bài viết nào phù hợp."
+          tableClassName="min-w-[1120px] table-fixed"
+          columns={[
+            {
+              key: "title",
+              header: "Tiêu đề",
+              headerClassName: "w-[260px]",
+              cellClassName: "py-4",
+              cell: (item) => (
+                <div className="space-y-2">
+                  <p className="line-clamp-2 text-sm font-semibold text-black">{item.title}</p>
+                  {item.type === "tintuc" && item.is_featured ? (
+                    <span className="inline-flex items-center rounded-full border border-[#063e8e]/20 bg-[#063e8e]/10 px-2.5 py-1 text-xs font-medium text-[#063e8e]">
+                      <Star className="mr-1.5 h-3.5 w-3.5 fill-current" />
+                      Tin nổi bật
+                    </span>
+                  ) : null}
+                </div>
+              ),
+            },
+            {
+              key: "thumbnail",
+              header: "Hình ảnh đại diện",
+              headerClassName: "w-[140px]",
+              align: "center",
+              cell: (item) => (
+                <div className="relative mx-auto h-16 w-24 overflow-hidden rounded-xl border border-[#063e8e]/15 bg-[#063e8e]/[0.03]">
+                  {item.thumbnail ? (
+                    <Image
+                      src={item.thumbnail.url}
+                      alt={item.thumbnail.alt || item.thumbnail.name}
+                      fill
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-xs text-gray-700">
+                      Không có ảnh
+                    </div>
+                  )}
+                </div>
+              ),
+            },
+            {
+              key: "category",
+              header: "Loại / Danh mục",
+              headerClassName: "w-[220px]",
+              align: "center",
+              cell: (item) => {
+                const categoryNames = getDisplayCategoryNames(item, categoryOptions);
+                const primaryCategoryName = categoryNames[0] ?? "\u2014";
+                const extraCategoryCount = Math.max(categoryNames.length - 1, 0);
+                return (
+                  <div className="flex flex-col items-center gap-1">
+                    <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
+                      {ADMIN_NEWS_TYPE_LABELS[item.type]}
+                    </Badge>
+                    <span className="text-sm text-gray-700">
+                      {primaryCategoryName}
+                      {extraCategoryCount > 0 ? ` (+${extraCategoryCount})` : ""}
+                    </span>
+                  </div>
+                );
+              },
+            },
+            {
+              key: "published",
+              header: "Ngày xuất bản / Hết hạn",
+              headerClassName: "w-[170px]",
+              align: "center",
+              cellClassName: "text-sm text-gray-700",
+              cell: (item) => (
+                <div className="flex flex-col gap-0.5">
+                  <span>{formatDateTime(item.published_at) || "—"}</span>
+                  <span className="text-gray-500">{formatDateTime(item.expired_at) || "—"}</span>
+                </div>
+              ),
+            },
+            {
+              key: "creator",
+              header: "Người tạo",
+              headerClassName: "w-[150px]",
+              align: "center",
+              cellClassName: "text-sm text-gray-700",
+              cell: (item) =>
+                item.creator ? (
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-medium text-[#1f3768]">{item.creator.full_name}</span>
+                    <span className="text-gray-500">{formatDateTime(item.created_at) || "—"}</span>
+                  </div>
+                ) : (
+                  <span className="text-gray-400">—</span>
+                ),
+            },
+            {
+              key: "editor",
+              header: "Cập nhật bởi",
+              headerClassName: "w-[150px]",
+              align: "center",
+              cellClassName: "text-sm text-gray-700",
+              cell: (item) =>
+                item.editor && item.editor.id ? (
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-medium text-[#1f3768]">{item.editor.full_name}</span>
+                    <span className="text-gray-500">{formatDateTime(item.updated_at) || "—"}</span>
+                  </div>
+                ) : (
+                  <span className="text-gray-400">—</span>
+                ),
+            },
+            {
+              key: "actions",
+              header: "Thao tác",
+              headerClassName: "w-[130px]",
+              align: "center",
+              cell: (item) => (
+                <AdminRowActions
+                  actions={[
+                    {
+                      kind: item.is_hidden ? "hidden" : "visible",
+                      label: item.is_hidden
+                        ? "B\u00e0i vi\u1ebft \u0111ang \u1ea9n, b\u1ea5m \u0111\u1ec3 hi\u1ec3n th\u1ecb"
+                        : "B\u00e0i vi\u1ebft \u0111ang hi\u1ec3n th\u1ecb, b\u1ea5m \u0111\u1ec3 \u1ea9n",
+                      disabled: togglingVisibilityId === item.id,
+                      onClick: () => void handleToggleVisibility(item),
+                    },
+                    {
+                      kind: "edit",
+                      label: "Chỉnh sửa bài viết",
+                      onClick: () =>
+                        router.push(`/admin/news/${item.id}?returnTo=${encodeURIComponent(listPath)}`),
+                    },
+                    {
+                      kind: "delete",
+                      label: "Xóa bài viết",
+                      onClick: () => setDeleteTarget(item),
+                    },
+                  ]}
+                />
+              ),
+            },
+          ]}
+          pagination={{
+            page,
+            pageSize,
+            total,
+            onPageChange: handlePageChange,
+            itemLabel: "bài viết",
+          }}
+        />
       </AdminTableLayout>
 
       <AdminDeleteDialog

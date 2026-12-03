@@ -25,7 +25,6 @@ import { useGetApiV10Role } from "@/api/vcci-news/endpoints/role";
 
 import { UserFiltersBar } from "./_components/UserFiltersBar";
 import { UserTable } from "./_components/UserTable";
-import { Pagination } from "./_components/Pagination";
 import { CreateUserDialog } from "./_components/CreateUserDialog";
 import { EditUserDialog } from "./_components/EditUserDialog";
 import { RoleDialog } from "./_components/RoleDialog";
@@ -138,7 +137,6 @@ export default function UsersPage() {
   const roles: Role[] = ((rolesData as unknown as { responseData?: { rows?: Role[] } })?.responseData?.rows) || [];
   const users: User[] = ((usersData as unknown as { responseData?: { rows?: User[] } })?.responseData?.rows) || [];
   const totalUsers = ((usersData as unknown as { responseData?: { count?: number } })?.responseData?.count) || 0;
-  const totalPages = Math.ceil(totalUsers / PAGE_SIZE);
 
   // Handlers
   const handleOpenEdit = (user: User) => {
@@ -415,15 +413,14 @@ export default function UsersPage() {
         handleResetPassword={handleResetPassword}
         handleToggleStatus={handleToggleStatus}
         onRequestDelete={handleRequestDelete}
-      />
-
-      {/* Pagination */}
-      <Pagination
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalUsers={totalUsers}
-        usersLoading={usersLoading}
-        setCurrentPage={setCurrentPage}
+        pagination={{
+          page: currentPage,
+          pageSize: PAGE_SIZE,
+          total: totalUsers,
+          onPageChange: setCurrentPage,
+          itemLabel: "người dùng",
+          disabled: usersLoading,
+        }}
       />
 
       {/* Create User Dialog */}
