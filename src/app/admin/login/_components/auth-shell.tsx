@@ -1,5 +1,11 @@
 import Image from "next/image";
-import { LockKeyhole, ShieldCheck } from "lucide-react";
+import {
+  CheckCircle2,
+  LockKeyhole,
+  Mail,
+  Newspaper,
+  Settings,
+} from "lucide-react";
 import { useGetApiV10Logo } from "@/api/vcci-news/endpoints/logo";
 import type { Logo } from "@/api/vcci-news/models/logo";
 
@@ -73,30 +79,34 @@ export function AuthShell({
                 </div>
 
                 <div className="mt-14 max-w-md">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#063e8e]/15 bg-white px-3 py-1.5 text-sm font-medium text-[#063e8e]">
-                    <ShieldCheck className="h-4 w-4" />
-                    Khu vực bảo mật
-                  </div>
-                  <h1 className="mt-6 text-4xl font-bold leading-tight text-gray-900">
-                    Quản lý nội dung với giao diện riêng cho admin.
+                  <h1 className="text-4xl font-bold leading-tight text-gray-900">
+                    Hệ thống quản trị nội bộ dành riêng cho VCCI
                   </h1>
-                  <p className="mt-5 text-base leading-7 text-gray-700">
-                    Hệ thống sử dụng tài khoản quản trị để bảo vệ cấu hình
-                    website, bài viết, media và các dữ liệu vận hành.
-                  </p>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                {["Cấu hình", "Bài viết", "Liên hệ"].map((item) => (
+              <div className="grid grid-cols-1 gap-2">
+                {[
+                  { label: "Cấu hình", icon: Settings },
+                  { label: "Bài viết", icon: Newspaper },
+                  { label: "Liên hệ", icon: Mail },
+                ].map(({ label, icon: Icon }) => (
                   <div
-                    key={item}
+                    key={label}
                     className="rounded-2xl border border-[#063e8e]/10 bg-white px-4 py-3"
                   >
-                    <div className="text-sm font-semibold text-[#063e8e]">
-                      {item}
+                    <div className="flex items-center gap-3">
+                      <Icon className="h-5 w-5 shrink-0 text-[#063e8e]" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="text-sm font-semibold text-[#063e8e]">
+                            {label}
+                          </div>
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600" />
+                        </div>
+                        <div className="mt-1.5 h-1.5 rounded-full bg-[#dbe8ff]" />
+                      </div>
                     </div>
-                    <div className="mt-1 h-1.5 rounded-full bg-[#dbe8ff]" />
                   </div>
                 ))}
               </div>

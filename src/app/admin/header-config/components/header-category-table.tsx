@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { AdminDataTable } from "@/components/admin/admin-data-table";
 import {
   ChevronDown,
   ChevronRight,
@@ -12,14 +13,7 @@ import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminTableLayout } from "@/components/admin/admin-table-layout";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { TableCell, TableRow } from "@/components/ui/table";
 import { getHeaderCategoryTypeLabel } from "@/lib/utils/header-category";
 import type { HeaderCategoryTreeItem } from "@/api/vcci-news/types/header-config";
 
@@ -115,150 +109,144 @@ export function HeaderCategoryTable({
       onSearchChange={onSearchChange}
       onActionClick={onCreateRoot}
     >
-      <Table className="table-fixed">
-        <TableHeader>
-          <TableRow className="border-0 bg-[#063e8e] hover:bg-[#063e8e]">
-            <TableHead className="w-[34%] py-4 pl-4 text-center text-white">
-              Tên danh mục
-            </TableHead>
-            <TableHead className="w-[180px] py-4 text-center text-white">
-              Thể loại
-            </TableHead>
-            <TableHead className="w-[140px] py-4 text-center text-white">
-              Thứ tự
-            </TableHead>
-            <TableHead className="w-[280px] py-4 text-center text-white">
-              Liên kết
-            </TableHead>
-            <TableHead className="w-[120px] py-4 text-center text-white">
-              Thao tác
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isLoading ? (
-            <HeaderCategoryTableLoading />
-          ) : rows.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={5} className="py-12 text-center text-sm text-gray-700">
-                Không có danh mục nào phù hợp.
-              </TableCell>
-            </TableRow>
-          ) : (
-            rows.map((item, index) => {
+      <AdminDataTable
+        rows={rows}
+        getRowKey={(item) => item.id}
+        isLoading={isLoading}
+        loadingRows={<HeaderCategoryTableLoading />}
+        emptyText="Không có danh mục nào phù hợp."
+        tableClassName="table-fixed"
+        columns={[
+          {
+            key: "name",
+            header: "Tên danh mục",
+            headerClassName: "w-[34%] pl-4",
+            cellClassName: "py-4",
+            cell: (item) => {
               const hasChildren = item.children.length > 0;
               const isExpanded = expanded[item.id] ?? true;
+              return (
+                <div className="flex items-center" style={{ marginLeft: item.depth * 24 }}>
+                  {hasChildren ? (
+                    <button
+                      type="button"
+                      className="mr-2 rounded p-1 hover:bg-[#063e8e]/10"
+                      onClick={() => onToggle(item.id)}
+                    >
+                      {isExpanded ? (
+                        <ChevronDown className="h-4 w-4" />
+                      ) : (
+                        <ChevronRight className="h-4 w-4" />
+                      )}
+                    </button>
+                  ) : (
+                    <span className="mr-2 w-6" />
+                  )}
+
+                  <div className="mr-2">{getTypeIcon(item.type)}</div>
+                  <div className="truncate font-medium text-black">{item.name}</div>
+                </div>
+              );
+            },
+          },
+          {
+            key: "type",
+            header: "Thể loại",
+            headerClassName: "w-[180px]",
+            align: "center",
+            cell: (item) => (
+              <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
+                {getHeaderCategoryTypeLabel(item.type)}
+              </Badge>
+            ),
+          },
+          {
+            key: "sort_order",
+            header: "Thứ tự",
+            headerClassName: "w-[140px]",
+            align: "center",
+            cellClassName: "font-medium text-black",
+            cell: (item) => (
+              <span
+                className={
+                  item.parent_id
+                    ? "inline-flex min-w-8 items-center justify-center rounded-full border border-gray-300 px-2.5 py-1 text-sm text-gray-700"
+                    : "inline-flex min-w-8 items-center justify-center rounded-full border border-[#063e8e]/20 bg-[#063e8e]/10 px-2.5 py-1 text-sm text-[#063e8e]"
+                }
+              >
+                {getDisplaySortOrder(item, rows)}
+              </span>
+            ),
+          },
+          {
+            key: "url",
+            header: "Liên kết",
+            headerClassName: "w-[280px]",
+            cellClassName: "text-sm text-gray-700",
+            cell: (item) => (
+              <div className="mx-auto flex max-w-[220px] items-center justify-center gap-2">
+                <span className="block max-w-[180px] truncate">{item.url || "-"}</span>
+                {item.url ? <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#063e8e]" /> : null}
+              </div>
+            ),
+          },
+          {
+            key: "actions",
+            header: "Thao tác",
+            headerClassName: "w-[120px]",
+            align: "center",
+            cell: (item) => {
               const isProtectedHomeCategory = item.id === PROTECTED_HOME_CATEGORY_ID;
               const canCreateChild =
                 !isProtectedHomeCategory && !item.parent_id && item.type === "category";
               const canManagePosts =
                 !isProtectedHomeCategory && (item.type === "page" || item.type === "news");
-
               return (
-                <TableRow
-                  key={item.id}
-                  className={index % 2 === 0 ? "bg-white" : "bg-[#063e8e]/[0.03]"}
-                >
-                  <TableCell className="w-[34%] py-4">
-                    <div className="flex items-center" style={{ marginLeft: item.depth * 24 }}>
-                      {hasChildren ? (
-                        <button
-                          type="button"
-                          className="mr-2 rounded p-1 hover:bg-[#063e8e]/10"
-                          onClick={() => onToggle(item.id)}
-                        >
-                          {isExpanded ? (
-                            <ChevronDown className="h-4 w-4" />
-                          ) : (
-                            <ChevronRight className="h-4 w-4" />
-                          )}
-                        </button>
-                      ) : (
-                        <span className="mr-2 w-6" />
-                      )}
-
-                      <div className="mr-2">{getTypeIcon(item.type)}</div>
-                      <div className="truncate font-medium text-black">{item.name}</div>
-                    </div>
-                  </TableCell>
-
-                  <TableCell className="w-[180px] text-center">
-                    <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
-                      {getHeaderCategoryTypeLabel(item.type)}
-                    </Badge>
-                  </TableCell>
-
-                  <TableCell className="w-[140px] text-center font-medium text-black">
-                    <span
-                      className={
-                        item.parent_id
-                          ? "inline-flex min-w-8 items-center justify-center rounded-full border border-gray-300 px-2.5 py-1 text-sm text-gray-700"
-                          : "inline-flex min-w-8 items-center justify-center rounded-full border border-[#063e8e]/20 bg-[#063e8e]/10 px-2.5 py-1 text-sm text-[#063e8e]"
-                      }
-                    >
-                      {getDisplaySortOrder(item, rows)}
-                    </span>
-                  </TableCell>
-
-                  <TableCell className="w-[280px] text-sm text-gray-700">
-                    <div className="mx-auto flex max-w-[220px] items-center justify-center gap-2">
-                      <span className="block max-w-[180px] truncate">
-                        {item.url || "-"}
-                      </span>
-                      {item.url ? (
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#063e8e]" />
-                      ) : null}
-                    </div>
-                  </TableCell>
-
-                  <TableCell className="w-[120px] text-center">
-                    <AdminRowActions
-                      actions={[
-                        ...(!isProtectedHomeCategory
-                          ? [
-                            {
-                              kind: "edit" as const,
-                              label: "Chỉnh sửa danh mục",
-                              onClick: () => onEdit(item),
-                            },
-                          ]
-                          : []),
-                        ...(canManagePosts
-                          ? [
-                            {
-                              kind: "manage" as const,
-                              label: "Quản lý bài viết",
-                              href: `/admin/header-config/${item.id}`,
-                            },
-                          ]
-                          : []),
-                        ...(canCreateChild
-                          ? [
-                            {
-                              kind: "create-child" as const,
-                              label: "Thêm danh mục con",
-                              onClick: () => onCreateChild(item),
-                            },
-                          ]
-                          : []),
-                        ...(!isProtectedHomeCategory
-                          ? [
-                            {
-                              kind: "delete" as const,
-                              label: "Xóa danh mục",
-                              onClick: () => onDelete(item),
-                            },
-                          ]
-                          : []),
-                      ]}
-                    />
-                  </TableCell>
-                </TableRow>
+                <AdminRowActions
+                  actions={[
+                    ...(!isProtectedHomeCategory
+                      ? [
+                        {
+                          kind: "edit" as const,
+                          label: "Chỉnh sửa danh mục",
+                          onClick: () => onEdit(item),
+                        },
+                      ]
+                      : []),
+                    ...(canManagePosts
+                      ? [
+                        {
+                          kind: "manage" as const,
+                          label: "Quản lý bài viết",
+                          href: `/admin/header-config/${item.id}`,
+                        },
+                      ]
+                      : []),
+                    ...(canCreateChild
+                      ? [
+                        {
+                          kind: "create-child" as const,
+                          label: "Thêm danh mục con",
+                          onClick: () => onCreateChild(item),
+                        },
+                      ]
+                      : []),
+                    ...(!isProtectedHomeCategory
+                      ? [
+                        {
+                          kind: "delete" as const,
+                          label: "Xóa danh mục",
+                          onClick: () => onDelete(item),
+                        },
+                      ]
+                      : []),
+                  ]}
+                />
               );
-            })
-          )}
-        </TableBody>
-      </Table>
+            },
+          },
+        ]}
+      />
     </AdminTableLayout>
   );
 }

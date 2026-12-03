@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminDataTable } from "@/components/admin/admin-data-table";
 import * as React from "react";
 import dayjs from "dayjs";
 import { Mail } from "lucide-react";
@@ -8,7 +9,6 @@ import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminTableLayout } from "@/components/admin/admin-table-layout";
 import { ContactManagementDetailDialog } from "@/components/admin/contact-management-detail-dialog";
-import { Pagination } from "@/components/base/pagination";
 import {
   Select,
   SelectContent,
@@ -16,14 +16,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import type { NewsletterSubscription } from "@/api/vcci-news/models/newsletterSubscription";
 import {
   deleteApiV10NewsletterSubscriptionId,
@@ -100,7 +92,6 @@ export default function AdminNewsletterEmailsPage() {
     void loadItems();
   }, [loadItems]);
 
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
 
   const handleSearchChange = (value: string) => {
     setSearch(value);
@@ -196,88 +187,76 @@ export default function AdminNewsletterEmailsPage() {
         }
         onSearchChange={handleSearchChange}
       >
-        <Table>
-          <TableHeader>
-            <TableRow className="border-0 bg-[#063e8e] hover:bg-[#063e8e]">
-              <TableHead className="w-16 py-4 text-center text-white">STT</TableHead>
-              <TableHead className="py-4 text-center text-white">Email</TableHead>
-              <TableHead className="w-[190px] py-4 text-center text-white">Ngày gửi</TableHead>
-              <TableHead className="w-[130px] py-4 text-center text-white">Trạng thái</TableHead>
-              <TableHead className="w-[130px] py-4 text-center text-white">Thao tác</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {!ready ? (
-              Array.from({ length: 4 }).map((_, index) => (
-                <TableRow key={`loading-${index}`}>
-                  <TableCell colSpan={5} className="px-4 py-4">
-                    <div className="h-10 animate-pulse rounded-xl bg-[#063e8e]/10" />
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : items.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={5} className="py-16 text-center text-gray-400">
-                  Không có email đăng ký nào
-                </TableCell>
-              </TableRow>
-            ) : (
-              items.map((item, index) => (
-                <TableRow
-                  key={item.id}
-                  className={index % 2 === 0 ? "bg-white" : "bg-[#063e8e]/3"}
+        <AdminDataTable
+          rows={items}
+          getRowKey={(item) => item.id}
+          isLoading={!ready}
+          loadingRowCount={4}
+          emptyText="Không có email đăng ký nào"
+          showIndex={{ page, pageSize: PAGE_SIZE }}
+          columns={[
+            {
+              key: "email",
+              header: "Email",
+              cellClassName: "text-sm font-medium text-gray-800",
+              cell: (item) => (
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#063e8e]/10 text-[#063e8e]">
+                    <Mail className="h-4 w-4" />
+                  </div>
+                  <span>{item.email}</span>
+                </div>
+              ),
+            },
+            {
+              key: "created_at",
+              header: "Ngày gửi",
+              headerClassName: "w-[190px]",
+              align: "center",
+              cellClassName: "text-sm text-gray-700",
+              cell: (item) => formatDateTime(item.created_at),
+            },
+            {
+              key: "status",
+              header: "Trạng thái",
+              headerClassName: "w-[130px]",
+              align: "center",
+              cell: (item) => (
+                <span
+                  className={
+                    item.is_seen
+                      ? "inline-flex rounded-full bg-[#edf7ee] px-3 py-1 text-xs font-semibold text-[#16803d]"
+                      : "inline-flex rounded-full bg-[#fff4e5] px-3 py-1 text-xs font-semibold text-[#c7760d]"
+                  }
                 >
-                  <TableCell className="py-3 text-center text-sm text-gray-500">
-                    {(page - 1) * PAGE_SIZE + index + 1}
-                  </TableCell>
-                  <TableCell className="py-3 text-sm font-medium text-gray-800">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#063e8e]/10 text-[#063e8e]">
-                        <Mail className="h-4 w-4" />
-                      </div>
-                      <span>{item.email}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="py-3 text-center text-sm text-gray-700">
-                    {formatDateTime(item.created_at)}
-                  </TableCell>
-                  <TableCell className="py-3 text-center">
-                    <span
-                      className={
-                        item.is_seen
-                          ? "inline-flex rounded-full bg-[#edf7ee] px-3 py-1 text-xs font-semibold text-[#16803d]"
-                          : "inline-flex rounded-full bg-[#fff4e5] px-3 py-1 text-xs font-semibold text-[#c7760d]"
-                      }
-                    >
-                      {item.is_seen ? "Đã xem" : "Chưa xem"}
-                    </span>
-                  </TableCell>
-                  <TableCell className="py-3 text-center">
-                    <AdminRowActions
-                      actions={[
-                        { kind: "view", label: "Xem chi tiết email", onClick: () => void handleViewDetail(item) },
-                        { kind: "delete", label: "Xóa email đăng ký", onClick: () => setDeleteTarget(item) },
-                      ]}
-                    />
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+                  {item.is_seen ? "Đã xem" : "Chưa xem"}
+                </span>
+              ),
+            },
+            {
+              key: "actions",
+              header: "Thao tác",
+              headerClassName: "w-[130px]",
+              align: "center",
+              cell: (item) => (
+                <AdminRowActions
+                  actions={[
+                    { kind: "view", label: "Xem chi tiết email", onClick: () => void handleViewDetail(item) },
+                    { kind: "delete", label: "Xóa email đăng ký", onClick: () => setDeleteTarget(item) },
+                  ]}
+                />
+              ),
+            },
+          ]}
+          pagination={{
+            page,
+            pageSize: PAGE_SIZE,
+            total: totalItems,
+            onPageChange: setPage,
+            itemLabel: "email",
+          }}
+        />
       </AdminTableLayout>
-
-      {totalPages > 1 ? (
-        <div className="flex justify-center">
-          <Pagination
-            pageCount={totalPages}
-            page={page}
-            onChangePage={setPage}
-            onGoToPreviousPage={() => setPage((currentPage) => Math.max(1, currentPage - 1))}
-            onGoToNextPage={() => setPage((currentPage) => Math.min(totalPages, currentPage + 1))}
-          />
-        </div>
-      ) : null}
 
       <ContactManagementDetailDialog
         open={!!detailTarget}

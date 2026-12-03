@@ -9,11 +9,8 @@ import {
   Image as ImageIcon,
   LayoutTemplate,
   Mail,
-  MapPin,
-  MonitorPlay,
   Newspaper,
   Sparkles,
-  Users,
 } from "lucide-react";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
@@ -25,9 +22,6 @@ import {
 } from "@/api/vcci-news/endpoints/post";
 import { useGetApiV10File, useGetApiV10FileId } from "@/api/vcci-news/endpoints/file";
 import { useGetApiV10Video } from "@/api/vcci-news/endpoints/video";
-import { useGetApiV10Member } from "@/api/vcci-news/endpoints/member";
-import { useGetApiV10Business } from "@/api/vcci-news/endpoints/business";
-import { useGetApiV10Position } from "@/api/vcci-news/endpoints/position";
 import { useGetApiV10Contact } from "@/api/vcci-news/endpoints/contact";
 import { useGetApiV10NewsletterSubscription } from "@/api/vcci-news/endpoints/newsletter-subscription";
 import { useGetApiV10CategoryTree } from "@/api/vcci-news/endpoints/category";
@@ -46,6 +40,13 @@ function extractRows(responseData: unknown): any[] {
   if (!responseData || typeof responseData !== "object") return [];
   const rows = (responseData as { rows?: unknown }).rows;
   return Array.isArray(rows) ? rows : [];
+}
+
+function extractCount(queryData: unknown): number {
+  const responseData = (queryData as { responseData?: unknown } | undefined)?.responseData;
+  if (!responseData || typeof responseData !== "object") return 0;
+  const count = Number((responseData as { count?: unknown }).count);
+  return Number.isFinite(count) ? count : extractRows(responseData).length;
 }
 
 type DashboardMetric = {
@@ -107,44 +108,31 @@ function SpotlightThumbnail({ fileId }: { fileId?: string | null }) {
 export default function AdminDashboardPage() {
   const postsQuery = useGetApiV10Post({
     page: 1,
-    pageSize: 200,
+    pageSize: 6,
     sortField: "updated_at",
     sortOrder: "desc",
   });
-  const filesQuery = useGetApiV10File({ page: 1, pageSize: 200 });
+  const filesQuery = useGetApiV10File({
+    page: 1,
+    pageSize: 6,
+    sortField: "created_at",
+    sortOrder: "desc",
+  });
   const videosQuery = useGetApiV10Video({
     page: 1,
-    pageSize: 200,
-    sortField: "created_at",
-    sortOrder: "desc",
-  });
-  const membersQuery = useGetApiV10Member({
-    page: 1,
-    pageSize: 200,
-    sortField: "created_at",
-    sortOrder: "desc",
-  });
-  const businessesQuery = useGetApiV10Business({
-    page: 1,
-    pageSize: 200,
-    sortField: "created_at",
-    sortOrder: "desc",
-  });
-  const positionsQuery = useGetApiV10Position({
-    page: 1,
-    pageSize: 200,
+    pageSize: 1,
     sortField: "created_at",
     sortOrder: "desc",
   });
   const contactsQuery = useGetApiV10Contact({
     page: 1,
-    pageSize: 200,
+    pageSize: 6,
     sortField: "created_at",
     sortOrder: "desc",
   });
   const newsletterQuery = useGetApiV10NewsletterSubscription({
     page: 1,
-    pageSize: 200,
+    pageSize: 1,
     sortField: "created_at",
     sortOrder: "desc",
   });
@@ -165,34 +153,21 @@ export default function AdminDashboardPage() {
     () => extractRows((filesQuery.data as any)?.responseData).map(toAdminMediaItem),
     [filesQuery.data],
   );
-  const videos = useMemo(
-    () => extractRows((videosQuery.data as any)?.responseData),
-    [videosQuery.data],
-  );
-  const members = useMemo(
-    () => extractRows((membersQuery.data as any)?.responseData),
-    [membersQuery.data],
-  );
-  const businesses = useMemo(
-    () => extractRows((businessesQuery.data as any)?.responseData),
-    [businessesQuery.data],
-  );
-  const positions = useMemo(
-    () => extractRows((positionsQuery.data as any)?.responseData),
-    [positionsQuery.data],
-  );
   const contactRequests = useMemo(
     () => extractRows((contactsQuery.data as any)?.responseData),
     [contactsQuery.data],
-  );
-  const newsletterItems = useMemo(
-    () => extractRows((newsletterQuery.data as any)?.responseData),
-    [newsletterQuery.data],
   );
   const banners = useMemo(
     () => extractRows((bannersQuery.data as any)?.responseData),
     [bannersQuery.data],
   );
+
+  const postCount = extractCount(postsQuery.data);
+  const fileCount = extractCount(filesQuery.data);
+  const videoCount = extractCount(videosQuery.data);
+  const contactCount = extractCount(contactsQuery.data);
+  const newsletterCount = extractCount(newsletterQuery.data);
+  const bannerCount = extractCount(bannersQuery.data);
 
   const categoryTree = useMemo(
     () => {
@@ -222,52 +197,47 @@ export default function AdminDashboardPage() {
     postsQuery.isLoading ||
     filesQuery.isLoading ||
     videosQuery.isLoading ||
-    membersQuery.isLoading ||
-    contactsQuery.isLoading;
+    contactsQuery.isLoading ||
+    newsletterQuery.isLoading ||
+    bannersQuery.isLoading;
+
+  const activeBanners = useMemo(
+    () => banners.filter((item: any) => item?.status === "ACTIVE" || item?.status === 1),
+    [banners],
+  );
 
   const metrics = useMemo<DashboardMetric[]>(() => {
-    const totalContactForms = newsletterItems.length + contactRequests.length;
-
     return [
       {
-        title: "Bài viết nội dung",
-        value: String(newsItems.length),
-        description: `${newsItems.length} bài viết đang quản lý`,
-        icon: Newspaper,
-        href: "/admin/news",
-      },
-      {
         title: "Tài nguyên media",
-        value: String(mediaItems.length + videos.length),
-        description: `${mediaItems.length} ảnh, ${videos.length} video`,
+        value: String(fileCount + videoCount),
+        description: `${fileCount} ảnh, ${videoCount} video`,
         icon: ImageIcon,
         href: "/admin/media",
       },
       {
-        title: "Hội viên",
-        value: String(members.length),
-        description: `${members.length} hội viên, ${businesses.length} doanh nghiệp, ${positions.length} chức vụ`,
-        icon: Users,
-        href: "/admin/members",
+        title: "Banner",
+        value: String(activeBanners.length),
+        description: `đang hoạt động / tổng ${bannerCount} banner`,
+        icon: Globe,
+        href: "/admin/base-config",
       },
       {
-        title: "Liên hệ từ website",
-        value: String(totalContactForms),
-        description: `${newsletterItems.length} email nhận tin, ${contactRequests.length} đơn liên hệ`,
+        title: "Danh mục menu header",
+        value: String(headerCategoryCount),
+        description: `${headerCategoryCount} mục điều hướng`,
+        icon: FolderTree,
+        href: "/admin/header-config",
+      },
+      {
+        title: "Email nhận tin",
+        value: String(newsletterCount),
+        description: `${newsletterCount} email đăng ký nhận thông tin`,
         icon: Mail,
         href: "/admin/contact-management/newsletter-emails",
       },
     ];
-  }, [
-    businesses.length,
-    contactRequests.length,
-    mediaItems.length,
-    members.length,
-    newsletterItems.length,
-    newsItems.length,
-    positions.length,
-    videos.length,
-  ]);
+  }, [activeBanners, bannerCount, fileCount, headerCategoryCount, newsletterCount, videoCount]);
 
   const shortcuts = useMemo<DashboardShortcut[]>(
     () => [
@@ -345,10 +315,6 @@ export default function AdminDashboardPage() {
     [newsItems],
   );
 
-  const activeBanners = useMemo(
-    () => banners.filter((item: any) => item?.status === "ACTIVE" || item?.status === 1),
-    [banners],
-  );
 
   if (isLoading) {
     return (
@@ -367,42 +333,38 @@ export default function AdminDashboardPage() {
     <div className="space-y-6">
       <section className="grid gap-5 xl:grid-cols-[1.35fr_0.65fr]">
         <Card className="overflow-hidden rounded-[30px] border-[#063e8e]/10 bg-[linear-gradient(135deg,#ffffff_0%,#f5f9ff_55%,#ebf3ff_100%)] shadow-[0_18px_55px_rgba(6,62,142,0.08)]">
-          <CardContent className="p-6 sm:p-7">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="space-y-3">
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#063e8e]/10 bg-white/90 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#063e8e]">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Tổng quan hệ thống
-                </div>
-                <div>
-                  <h2 className="text-3xl font-semibold text-[#163b73]">Dashboard quản trị VCCI News</h2>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-                    Theo dõi nhanh nội dung, tài nguyên media, cấu hình website và các biểu mẫu từ
-                    người dùng ngay trên một màn hình tổng hợp.
-                  </p>
-                </div>
+          <CardContent className="flex h-full flex-col p-6 sm:p-7">
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#063e8e]/10 bg-white/90 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#063e8e]">
+                <Sparkles className="h-3.5 w-3.5" />
+                Tổng quan hệ thống
               </div>
+              <div>
+                <h2 className="text-3xl font-semibold text-[#163b73]">Dashboard quản trị VCCI News</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+                  Theo dõi nhanh nội dung, tài nguyên media, cấu hình website và các biểu mẫu từ
+                  người dùng ngay trên một màn hình tổng hợp.
+                </p>
+              </div>
+            </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Link
-                  href="/admin/news"
-                  className="rounded-[24px] border border-[#063e8e]/10 bg-white/90 p-4 transition hover:border-[#063e8e]/20 hover:shadow-sm"
-                >
-                  <div className="text-xs uppercase tracking-[0.16em] text-slate-400">Xuất bản</div>
-                  <div className="mt-2 text-2xl font-semibold text-[#163b73]">{newsItems.length}</div>
-                  <div className="mt-1 text-sm text-slate-500">bài viết đang quản lý</div>
-                </Link>
-                <Link
-                  href="/admin/contact-management/contact-requests"
-                  className="rounded-[24px] border border-[#063e8e]/10 bg-white/90 p-4 transition hover:border-[#063e8e]/20 hover:shadow-sm"
-                >
-                  <div className="text-xs uppercase tracking-[0.16em] text-slate-400">Phản hồi</div>
-                  <div className="mt-2 text-2xl font-semibold text-[#163b73]">
-                    {contactRequests.length}
-                  </div>
-                  <div className="mt-1 text-sm text-slate-500">đơn đang cần theo dõi</div>
-                </Link>
-              </div>
+            <div className="mt-auto grid gap-3 pt-6 sm:grid-cols-2">
+              <Link
+                href="/admin/news"
+                className="rounded-[24px] border border-[#063e8e]/10 bg-white/90 p-4 transition hover:border-[#063e8e]/20 hover:shadow-sm"
+              >
+                <div className="text-xs uppercase tracking-[0.16em] text-slate-400">Xuất bản</div>
+                <div className="mt-2 text-2xl font-semibold text-[#163b73]">{postCount}</div>
+                <div className="mt-1 text-sm text-slate-500">bài viết đang quản lý</div>
+              </Link>
+              <Link
+                href="/admin/contact-management/contact-requests"
+                className="rounded-[24px] border border-[#063e8e]/10 bg-white/90 p-4 transition hover:border-[#063e8e]/20 hover:shadow-sm"
+              >
+                <div className="text-xs uppercase tracking-[0.16em] text-slate-400">Phản hồi</div>
+                <div className="mt-2 text-2xl font-semibold text-[#163b73]">{contactCount}</div>
+                <div className="mt-1 text-sm text-slate-500">đơn đang cần theo dõi</div>
+              </Link>
             </div>
           </CardContent>
         </Card>
@@ -422,17 +384,6 @@ export default function AdminDashboardPage() {
               </div>
               <div className="mt-1 truncate text-sm text-slate-500">
                 {siteInfo?.website_link || "—"}
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-[24px] border border-[#063e8e]/10 bg-white p-4">
-                <div className="text-xs uppercase tracking-[0.14em] text-slate-400">Banner hoạt động</div>
-                <div className="mt-2 text-2xl font-semibold text-[#163b73]">{activeBanners.length}</div>
-              </div>
-              <div className="rounded-[24px] border border-[#063e8e]/10 bg-white p-4">
-                <div className="text-xs uppercase tracking-[0.14em] text-slate-400">Danh mục menu header</div>
-                <div className="mt-2 text-2xl font-semibold text-[#163b73]">{headerCategoryCount}</div>
               </div>
             </div>
 
@@ -541,7 +492,7 @@ export default function AdminDashboardPage() {
         </Card>
       </section>
 
-      <section className="grid gap-5 xl:grid-cols-[1fr_1fr_0.9fr]">
+      <section className="grid gap-5 xl:grid-cols-[1fr_0.9fr]">
         <Card className="rounded-[30px] border-[#063e8e]/10 shadow-sm">
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between gap-3">
@@ -587,81 +538,46 @@ export default function AdminDashboardPage() {
 
         <Card className="rounded-[30px] border-[#063e8e]/10 shadow-sm">
           <CardHeader className="pb-3">
-            <CardTitle className="text-xl text-[#163b73]">Danh mục & thư viện</CardTitle>
-            <CardDescription className="text-slate-600">
-              Tình trạng cấu trúc nội dung và dữ liệu danh mục đang dùng.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-[24px] border border-[#063e8e]/10 bg-[#f8fbff] p-4">
-                <div className="text-xs uppercase tracking-[0.14em] text-slate-400">Menu header</div>
-                <div className="mt-2 text-2xl font-semibold text-[#163b73]">{headerCategoryCount}</div>
-                <div className="mt-1 text-sm text-slate-500">mục điều hướng</div>
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <CardTitle className="text-xl text-[#163b73]">Kho ảnh website</CardTitle>
+                <CardDescription className="text-slate-600">
+                  Ảnh mới nhất trong thư viện media.
+                </CardDescription>
               </div>
-              <div className="rounded-[24px] border border-[#063e8e]/10 bg-[#f8fbff] p-4">
-                <div className="text-xs uppercase tracking-[0.14em] text-slate-400">Bài viết</div>
-                <div className="mt-2 text-2xl font-semibold text-[#163b73]">{newsItems.length}</div>
-                <div className="mt-1 text-sm text-slate-500">bản ghi nội dung</div>
-              </div>
-            </div>
-
-            <div className="rounded-[24px] border border-[#063e8e]/10 bg-white p-4">
-              <div className="flex items-center justify-between">
-                <div className="text-sm font-semibold text-[#163b73]">Kho ảnh website</div>
+              <div className="flex items-center gap-2">
                 <Badge variant="outline" className="border-[#063e8e]/15 text-[#063e8e]">
-                  {mediaItems.length} ảnh
+                  {fileCount} ảnh
                 </Badge>
-              </div>
-              <div className="mt-4 grid grid-cols-3 gap-3">
-                {mediaItems.length === 0 ? (
-                  <div className="col-span-3 py-6 text-center text-sm text-slate-500">
-                    Không có dữ liệu ảnh
-                  </div>
-                ) : (
-                  mediaItems.slice(0, 3).map((item) => (
-                    <div key={item.id} className="relative aspect-square overflow-hidden rounded-2xl bg-[#eef4ff]">
-                      <Image
-                        src={item.url}
-                        alt={item.alt || item.name}
-                        fill
-                        className="object-cover"
-                      />
-                    </div>
-                  ))
-                )}
+                <Button asChild variant="outline" className="rounded-xl border-[#063e8e]/15 text-[#063e8e]">
+                  <Link href="/admin/media">Xem tất cả</Link>
+                </Button>
               </div>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-[30px] border-[#063e8e]/10 shadow-sm">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-xl text-[#163b73]">Quy mô dữ liệu</CardTitle>
-            <CardDescription className="text-slate-600">
-              Tổng hợp nhanh các nhóm dữ liệu đang có trong hệ thống.
-            </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
-            {[
-              { label: "Video", value: videos.length, icon: MonitorPlay },
-              { label: "Doanh nghiệp hội viên", value: businesses.length, icon: FolderTree },
-              { label: "Chức vụ hội viên", value: positions.length, icon: MapPin },
-              { label: "Banner", value: banners.length, icon: Globe },
-            ].map((item) => (
-              <div
-                key={item.label}
-                className="flex items-center justify-between rounded-[22px] border border-[#063e8e]/10 bg-[#f8fbff] px-4 py-3"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-[#063e8e] shadow-sm">
-                    <item.icon className="h-4 w-4" />
-                  </div>
-                  <span className="text-sm font-medium text-slate-600">{item.label}</span>
+          <CardContent>
+            <div className="grid grid-cols-3 gap-3">
+              {mediaItems.length === 0 ? (
+                <div className="col-span-3 rounded-[24px] border border-[#063e8e]/10 bg-white py-10 text-center text-sm text-slate-500">
+                  Không có dữ liệu ảnh
                 </div>
-                <span className="text-lg font-semibold text-[#163b73]">{item.value}</span>
-              </div>
-            ))}
+              ) : (
+                mediaItems.slice(0, 6).map((item) => (
+                  <Link
+                    key={item.id}
+                    href="/admin/media"
+                    className="relative aspect-square overflow-hidden rounded-2xl bg-[#eef4ff]"
+                  >
+                    <Image
+                      src={item.url}
+                      alt={item.alt || item.name}
+                      fill
+                      className="object-cover transition hover:scale-105"
+                    />
+                  </Link>
+                ))
+              )}
+            </div>
           </CardContent>
         </Card>
       </section>

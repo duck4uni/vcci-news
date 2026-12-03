@@ -1,13 +1,12 @@
 "use client";
 
+import { AdminDataTable } from "@/components/admin/admin-data-table";
 import React, { useState } from "react";
 import {
   Plus,
   Edit,
   Trash2,
   Loader2,
-  ChevronLeft,
-  ChevronRight,
   CheckCircle,
   XCircle,
   ImagePlus,
@@ -34,14 +33,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { PermissionGate } from "@/components/shared/permission-gate";
 import { usePermission } from "@/hooks/usePermission";
 import { AdminImagePicker } from "@/components/admin/image-picker";
@@ -253,7 +244,6 @@ export function AdvertisementList({
     );
   }
 
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <div className="space-y-5">
@@ -307,189 +297,130 @@ export function AdvertisementList({
         </Select>
       </div>
 
-      {/* Loading */}
-      {isLoading && (
-        <div className="flex items-center justify-center py-10">
-          <Loader2 className="h-8 w-8 animate-spin text-[#063e8e]" />
-        </div>
-      )}
-
       {/* Table */}
-      {!isLoading && (
-        <div className="rounded-2xl border border-[#063e8e]/10 bg-white overflow-hidden">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow className="border-0 bg-[#063e8e] hover:bg-[#063e8e]">
-                  <TableHead className="w-10 py-3 text-center text-white text-sm font-semibold whitespace-nowrap">
-                    STT
-                  </TableHead>
-                  <TableHead className="py-3 text-white text-sm font-semibold whitespace-nowrap">
-                    Ảnh
-                  </TableHead>
-                  <TableHead className="py-3 text-white text-sm font-semibold whitespace-nowrap">
-                    Tên quảng cáo
-                  </TableHead>
-                  <TableHead className="py-3 text-center text-white text-sm font-semibold whitespace-nowrap">
-                    Thứ tự
-                  </TableHead>
-                  <TableHead className="py-3 text-center text-white text-sm font-semibold whitespace-nowrap">
-                    Trạng thái
-                  </TableHead>
-                  <TableHead className="py-3 text-white text-sm font-semibold whitespace-nowrap">
-                    Link
-                  </TableHead>
-                  <TableHead className="w-24 py-3 text-center text-white text-sm font-semibold whitespace-nowrap">
-                    Thao tác
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {ads.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} className="text-center py-12 text-slate-500">
-                      Không tìm thấy quảng cáo nào
-                    </TableCell>
-                  </TableRow>
+      <AdminDataTable
+        rows={ads}
+        getRowKey={(ad) => ad.id}
+        isLoading={isLoading}
+        emptyText="Không tìm thấy quảng cáo nào"
+        showIndex={{ page: currentPage, pageSize: PAGE_SIZE }}
+        columns={[
+          {
+            key: "image",
+            header: "Ảnh",
+            align: "center",
+            cell: (ad) => {
+              const imageUrl = ad.file?.path ? links.resolveImageUrl(ad.file.path) : "";
+              return (
+                <div
+                  className="relative mx-auto overflow-hidden rounded-lg border border-[#063e8e]/10 bg-[#f8fbff]"
+                  style={{ aspectRatio: previewAspect, width: type === "horizontal" ? 112 : 72 }}
+                >
+                  {imageUrl ? (
+                    <Image src={imageUrl} alt={ad.alt || ad.name} fill className="object-cover" />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center">
+                      <ImagePlus className="h-5 w-5 text-slate-400" />
+                    </div>
+                  )}
+                </div>
+              );
+            },
+          },
+          {
+            key: "name",
+            header: "Tên quảng cáo",
+            align: "left",
+            cell: (ad) => (
+              <>
+                <p className="text-sm font-medium text-[#163b73] truncate max-w-[200px]">{ad.name}</p>
+                {ad.alt && <p className="text-sm text-slate-400 truncate max-w-[200px]">{ad.alt}</p>}
+              </>
+            ),
+          },
+          {
+            key: "sort_order",
+            header: "Thứ tự",
+            align: "center",
+            cell: (ad) => <span className="text-sm font-medium text-slate-700">{ad.sort_order}</span>,
+          },
+          {
+            key: "status",
+            header: "Trạng thái",
+            align: "center",
+            cell: (ad) => (
+              <Badge
+                variant="outline"
+                className={`text-sm whitespace-nowrap ${ad.status === "ACTIVE"
+                  ? "border-green-200 bg-green-50 text-green-700"
+                  : "border-red-200 bg-red-50 text-red-700"
+                  }`}
+              >
+                {ad.status === "ACTIVE" ? (
+                  <CheckCircle className="mr-1 h-4 w-4" />
                 ) : (
-                  ads.map((ad, index) => {
-                    const imageUrl = ad.file?.path ? links.resolveImageUrl(ad.file.path) : "";
-                    const isGif = imageUrl.toLowerCase().endsWith(".gif");
-                    return (
-                      <TableRow
-                        key={ad.id}
-                        className="border-b border-[#063e8e]/5 hover:bg-[#063e8e]/2"
-                      >
-                        <TableCell className="text-center text-slate-600 whitespace-nowrap">
-                          {(currentPage - 1) * PAGE_SIZE + index + 1}
-                        </TableCell>
-                        <TableCell>
-                          <div
-                            className="relative overflow-hidden rounded-lg border border-[#063e8e]/10 bg-[#f8fbff]"
-                            style={{ aspectRatio: previewAspect, width: type === "horizontal" ? 112 : 72 }}
-                          >
-                            {imageUrl ? (
-                              <Image
-                                src={imageUrl}
-                                alt={ad.alt || ad.name}
-                                fill
-                                className="object-cover"
-                              />
-                            ) : (
-                              <div className="flex h-full w-full items-center justify-center">
-                                <ImagePlus className="h-5 w-5 text-slate-400" />
-                              </div>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <p className="text-sm font-medium text-[#163b73] truncate max-w-[200px]">
-                            {ad.name}
-                          </p>
-                          {ad.alt && (
-                            <p className="text-sm text-slate-400 truncate max-w-[200px]">
-                              {ad.alt}
-                            </p>
-                          )}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <span className="text-sm font-medium text-slate-700">
-                            {ad.sort_order}
-                          </span>
-                        </TableCell>
-                        <TableCell className="text-center">
-                          <Badge
-                            variant="outline"
-                            className={`text-sm whitespace-nowrap ${ad.status === "ACTIVE"
-                              ? "border-green-200 bg-green-50 text-green-700"
-                              : "border-red-200 bg-red-50 text-red-700"
-                              }`}
-                          >
-                            {ad.status === "ACTIVE" ? (
-                              <CheckCircle className="mr-1 h-4 w-4" />
-                            ) : (
-                              <XCircle className="mr-1 h-4 w-4" />
-                            )}
-                            {ad.status === "ACTIVE" ? "Hiển thị" : "Ẩn"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <a
-                            href={ad.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-[#063e8e] hover:underline flex items-center gap-1 truncate max-w-[180px]"
-                          >
-                            <ExternalLink className="h-4 w-4 shrink-0" />
-                            <span className="truncate">{ad.link}</span>
-                          </a>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-1">
-                            <PermissionGate module="ADVERTISEMENTS" action="UPDATE">
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleEdit(ad)}
-                                className="h-9 rounded-lg text-[#063e8e] hover:bg-[#063e8e]/10 hover:text-[#063e8e]"
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                            </PermissionGate>
-                            <PermissionGate module="ADVERTISEMENTS" action="DELETE">
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => handleDelete(ad)}
-                                className="h-9 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-600"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </PermissionGate>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })
+                  <XCircle className="mr-1 h-4 w-4" />
                 )}
-              </TableBody>
-            </Table>
-          </div>
-        </div>
-      )}
-
-      {/* Pagination */}
-      {total > PAGE_SIZE && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-slate-500">
-            Hiển thị {(currentPage - 1) * PAGE_SIZE + 1} -{" "}
-            {Math.min(currentPage * PAGE_SIZE, total)} trong {total} quảng cáo
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-              disabled={currentPage === 1 || isLoading}
-              className="rounded-xl border-[#063e8e]/15"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="px-3 text-sm font-medium text-[#163b73]">
-              Trang {currentPage} / {totalPages}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentPage((prev) => prev + 1)}
-              disabled={currentPage >= totalPages || isLoading}
-              className="rounded-xl border-[#063e8e]/15"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      )}
+                {ad.status === "ACTIVE" ? "Hiển thị" : "Ẩn"}
+              </Badge>
+            ),
+          },
+          {
+            key: "link",
+            header: "Link",
+            align: "left",
+            cell: (ad) => (
+              <a
+                href={ad.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-[#063e8e] hover:underline flex items-center gap-1 truncate max-w-[180px]"
+              >
+                <ExternalLink className="h-4 w-4 shrink-0" />
+                <span className="truncate">{ad.link}</span>
+              </a>
+            ),
+          },
+          {
+            key: "actions",
+            header: "Thao tác",
+            headerClassName: "w-[120px]",
+            align: "center",
+            cell: (ad) => (
+              <div className="flex items-center justify-center gap-1">
+                <PermissionGate module="ADVERTISEMENTS" action="UPDATE">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleEdit(ad)}
+                    className="h-9 rounded-lg text-[#063e8e] hover:bg-[#063e8e]/10 hover:text-[#063e8e]"
+                  >
+                    <Edit className="h-4 w-4" />
+                  </Button>
+                </PermissionGate>
+                <PermissionGate module="ADVERTISEMENTS" action="DELETE">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleDelete(ad)}
+                    className="h-9 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-600"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </PermissionGate>
+              </div>
+            ),
+          },
+        ]}
+        pagination={{
+          page: currentPage,
+          pageSize: PAGE_SIZE,
+          total,
+          onPageChange: setCurrentPage,
+          itemLabel: "quảng cáo",
+          disabled: isLoading,
+        }}
+      />
 
       {/* Create/Edit Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>

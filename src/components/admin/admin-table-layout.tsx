@@ -5,6 +5,12 @@ import { Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
+export const ADMIN_TABLE_FRAME_CLASS =
+  "overflow-x-auto rounded-xl border border-[#063e8e]/20 bg-white shadow-sm [&_table]:min-w-[760px] [&_tbody_td:not(:last-child)]:border-r [&_tbody_td:not(:last-child)]:border-[#063e8e]/20 [&_thead_th:not(:last-child)]:border-r [&_thead_th:not(:last-child)]:border-white/15";
+
+/** true khi đang nằm trong khung của AdminTableLayout (AdminDataTable không vẽ khung lần 2) */
+export const AdminTableFrameContext = React.createContext(false);
+
 interface AdminTableLayoutProps {
   searchValue: string;
   searchPlaceholder?: string;
@@ -61,8 +67,8 @@ export function AdminTableLayout({
         ) : null}
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-[#063e8e]/20 bg-white shadow-sm [&_table]:min-w-[760px] [&_tbody_td:not(:last-child)]:border-r [&_tbody_td:not(:last-child)]:border-[#063e8e]/20 [&_thead_th:not(:last-child)]:border-r [&_thead_th:not(:last-child)]:border-white/15">
-        {children}
+      <div className={ADMIN_TABLE_FRAME_CLASS}>
+        <AdminTableFrameContext.Provider value>{children}</AdminTableFrameContext.Provider>
       </div>
     </div>
   );

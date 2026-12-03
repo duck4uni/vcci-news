@@ -1,7 +1,8 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { LogOut, Menu, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
+import { Globe, LogOut, Menu, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { usePostApiV10AuthLogout } from '@/api/vcci-news/endpoints/authentication';
@@ -10,6 +11,7 @@ import useAuthStore from '@/store/useAuthStore';
 import useUserStore from '@/store/useUserStore';
 
 const routeLabels: Record<string, string> = {
+  '/admin/dashboard': 'Tổng quan',
   '/admin/base-config': 'Cấu hình chung',
   '/admin/header-config': 'Cấu hình danh mục',
   '/admin/news': 'Quản lý bài viết',
@@ -20,9 +22,6 @@ const routeLabels: Record<string, string> = {
   '/admin/contact-management/newsletter-emails': 'Quản lý Email đăng ký nhận thông tin',
   '/admin/contact-management/contact-requests': 'Quản lý Đơn liên hệ',
   '/admin/contact-management/membership-applications': 'Quản lý Đơn đăng ký hội viên',
-  '/admin/members': 'Danh sách hội viên',
-  '/admin/members/fields': 'Quản lý lĩnh vực',
-  '/admin/members/regions': 'Quản lý khu vực',
   '/admin/partners': 'Quản lý Đối tác',
   '/admin/emails': 'Email nhận thông tin',
   '/admin/website-config': 'Thông tin website',
@@ -105,6 +104,12 @@ export function AdminHeader() {
             <ShieldCheck className="h-4 w-4 text-[#063e8e]" />
             <span>{formatRoles(currentUser?.roles)}</span>
           </div>
+          <Button asChild variant="outline" size="sm" className="border-[#063e8e]/15 text-[#063e8e]">
+            <Link href="/" title="Về trang chủ">
+              <Globe className="h-4 w-4" />
+              <span className="hidden sm:inline">Về trang chủ</span>
+            </Link>
+          </Button>
           <Button
             variant="outline"
             size="sm"

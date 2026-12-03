@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminDataTable } from "@/components/admin/admin-data-table";
 import { useState } from "react";
 import {
   CheckCircle,
@@ -7,8 +8,6 @@ import {
   Clock,
   Mail,
   KeyRound,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
@@ -23,14 +22,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { usePermission } from "@/hooks/usePermission";
 import { NoPermissionMessage } from "@/components/shared/permission-gate";
 import {
@@ -84,7 +75,6 @@ export default function PasswordResetRequestsPage() {
     | null;
   const rows = data?.rows || [];
   const total = data?.count || 0;
-  const totalPages = data?.totalPages || 1;
 
   // Mutations
   const resolveMutation = usePostApiV10PasswordResetRequestIdResolve({
@@ -193,159 +183,126 @@ export default function PasswordResetRequestsPage() {
       </div>
 
       {/* Table */}
-      <div className="rounded-2xl border border-[#063e8e]/10 bg-white overflow-hidden">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-0 bg-[#063e8e] hover:bg-[#063e8e]">
-                <TableHead className="w-16 py-4 text-center text-white">
-                  STT
-                </TableHead>
-                <TableHead className="py-4 text-left text-white">
-                  Email
-                </TableHead>
-                <TableHead className="py-4 text-left text-white">
-                  Ghi chú
-                </TableHead>
-                <TableHead className="w-[140px] py-4 text-center text-white">
-                  Trạng thái
-                </TableHead>
-                <TableHead className="w-[170px] py-4 text-center text-white">
-                  Thời gian
-                </TableHead>
-                <TableHead className="w-[180px] py-4 text-center text-white">
-                  Người xử lý
-                </TableHead>
-                <TableHead className="w-[130px] py-4 text-center text-white">
-                  Thao tác
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center py-12 text-gray-400">
-                    Không có yêu cầu nào
-                  </TableCell>
-                </TableRow>
+      <AdminDataTable
+        rows={rows}
+        getRowKey={(req) => req.id}
+        isLoading={isLoading}
+        emptyText="Không có yêu cầu nào"
+        showIndex={{ page: currentPage, pageSize: PAGE_SIZE }}
+        columns={[
+          {
+            key: "email",
+            header: "Email",
+            align: "left",
+            cellClassName: "text-sm text-gray-800",
+            cell: (req) => (
+              <div className="flex items-center gap-2">
+                <Mail className="h-4 w-4 text-gray-400 shrink-0" />
+                <span className="truncate max-w-[200px]" title={req.email}>
+                  {req.email}
+                </span>
+              </div>
+            ),
+          },
+          {
+            key: "note",
+            header: "Ghi chú",
+            align: "left",
+            cellClassName: "text-sm text-gray-800",
+            cell: (req) => <p className="truncate max-w-[200px]">{req.note || "—"}</p>,
+          },
+          {
+            key: "status",
+            header: "Trạng thái",
+            headerClassName: "w-[140px]",
+            align: "center",
+            cell: (req) => (
+              <>
+                {req.status === "PENDING" && (
+                  <span className="inline-flex rounded-full bg-[#fff4e5] px-3 py-1 text-xs font-normal text-[#c7760d]">
+                    <Clock className="mr-1 h-4 w-4" />
+                    Chờ xử lý
+                  </span>
+                )}
+                {req.status === "RESOLVED" && (
+                  <span className="inline-flex rounded-full bg-[#edf7ee] px-3 py-1 text-xs font-normal text-[#16803d]">
+                    <CheckCircle className="mr-1 h-4 w-4" />
+                    Đã xử lý
+                  </span>
+                )}
+                {req.status === "REJECTED" && (
+                  <span className="inline-flex rounded-full bg-red-50 px-3 py-1 text-xs font-normal text-red-700">
+                    <XCircle className="mr-1 h-4 w-4" />
+                    Từ chối
+                  </span>
+                )}
+              </>
+            ),
+          },
+          {
+            key: "created_at",
+            header: "Thời gian",
+            headerClassName: "w-[170px]",
+            align: "center",
+            cellClassName: "text-sm text-gray-700",
+            cell: (req) => formatDate(req.created_at),
+          },
+          {
+            key: "resolved_by",
+            header: "Người xử lý",
+            headerClassName: "w-[180px]",
+            align: "center",
+            cellClassName: "text-sm text-gray-700",
+            cell: (req) =>
+              req.resolved_by_user ? (
+                <span className="truncate max-w-[160px] inline-block">
+                  {req.resolved_by_user.email}
+                </span>
               ) : (
-                rows.map((req, index) => (
-                  <TableRow
-                    key={req.id}
-                    className={index % 2 === 0 ? "bg-white" : "bg-[#063e8e]/3"}
+                <span className="text-gray-400">—</span>
+              ),
+          },
+          {
+            key: "actions",
+            header: "Thao tác",
+            headerClassName: "w-[130px]",
+            align: "center",
+            cell: (req) =>
+              req.status === "PENDING" && canWrite ? (
+                <div className="flex items-center justify-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleOpenResolve(req)}
+                    className="h-8 rounded-lg text-green-600 hover:bg-green-50"
+                    title="Reset mật khẩu"
                   >
-                    <TableCell className="py-3 text-center text-sm text-gray-500">
-                      {(currentPage - 1) * PAGE_SIZE + index + 1}
-                    </TableCell>
-                    <TableCell className="py-3 text-sm text-gray-800">
-                      <div className="flex items-center gap-2">
-                        <Mail className="h-4 w-4 text-gray-400 shrink-0" />
-                        <span className="truncate max-w-[200px]" title={req.email}>
-                          {req.email}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="py-3 text-sm text-gray-800">
-                      <p className="truncate max-w-[200px]">{req.note || "—"}</p>
-                    </TableCell>
-                    <TableCell className="py-3 text-center">
-                      {req.status === "PENDING" && (
-                        <span className="inline-flex rounded-full bg-[#fff4e5] px-3 py-1 text-xs font-normal text-[#c7760d]">
-                          <Clock className="mr-1 h-4 w-4" />
-                          Chờ xử lý
-                        </span>
-                      )}
-                      {req.status === "RESOLVED" && (
-                        <span className="inline-flex rounded-full bg-[#edf7ee] px-3 py-1 text-xs font-normal text-[#16803d]">
-                          <CheckCircle className="mr-1 h-4 w-4" />
-                          Đã xử lý
-                        </span>
-                      )}
-                      {req.status === "REJECTED" && (
-                        <span className="inline-flex rounded-full bg-red-50 px-3 py-1 text-xs font-normal text-red-700">
-                          <XCircle className="mr-1 h-4 w-4" />
-                          Từ chối
-                        </span>
-                      )}
-                    </TableCell>
-                    <TableCell className="py-3 text-center text-sm text-gray-700">
-                      {formatDate(req.created_at)}
-                    </TableCell>
-                    <TableCell className="py-3 text-center text-sm text-gray-700">
-                      {req.resolved_by_user ? (
-                        <span className="truncate max-w-[160px] inline-block">
-                          {req.resolved_by_user.email}
-                        </span>
-                      ) : (
-                        <span className="text-gray-400">—</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="py-3 text-center">
-                      {req.status === "PENDING" && canWrite ? (
-                        <div className="flex items-center justify-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleOpenResolve(req)}
-                            className="h-8 rounded-lg text-green-600 hover:bg-green-50"
-                            title="Reset mật khẩu"
-                          >
-                            <KeyRound className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleOpenReject(req)}
-                            className="h-8 rounded-lg text-red-600 hover:bg-red-50"
-                            title="Từ chối"
-                          >
-                            <XCircle className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      ) : (
-                        <span className="text-sm text-gray-400">—</span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </div>
-
-      {/* Pagination */}
-      {total > PAGE_SIZE && (
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-slate-500">
-            Hiển thị {(currentPage - 1) * PAGE_SIZE + 1} -{" "}
-            {Math.min(currentPage * PAGE_SIZE, total)} trong {total} yêu cầu
-          </p>
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-              disabled={currentPage === 1 || isLoading}
-              className="rounded-xl border-[#063e8e]/15"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="px-3 text-sm font-medium text-[#163b73]">
-              Trang {currentPage} / {totalPages}
-            </span>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setCurrentPage((prev) => prev + 1)}
-              disabled={currentPage >= totalPages}
-              className="rounded-xl border-[#063e8e]/15"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      )}
+                    <KeyRound className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleOpenReject(req)}
+                    className="h-8 rounded-lg text-red-600 hover:bg-red-50"
+                    title="Từ chối"
+                  >
+                    <XCircle className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <span className="text-sm text-gray-400">—</span>
+              ),
+          },
+        ]}
+        pagination={{
+          page: currentPage,
+          pageSize: PAGE_SIZE,
+          total,
+          onPageChange: setCurrentPage,
+          itemLabel: "yêu cầu",
+          disabled: isLoading,
+        }}
+      />
 
       <ResolveDialog
         open={isResolveDialogOpen}

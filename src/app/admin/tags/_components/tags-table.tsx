@@ -1,19 +1,11 @@
 "use client";
 
+import { AdminDataTable } from "@/components/admin/admin-data-table";
 import dayjs from "dayjs";
 import { Hash, Plus, Tag } from "lucide-react";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminTableLayout } from "@/components/admin/admin-table-layout";
-import { Pagination } from "@/components/base/pagination";
 import { Badge } from "@/components/ui/badge";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 import { PAGE_SIZE, type TagItem } from "./types";
 
@@ -25,7 +17,6 @@ interface TagsTableProps {
   items: TagItem[];
   total: number;
   page: number;
-  totalPages: number;
   onPageChange: (page: number) => void;
   onEdit: (item: TagItem) => void;
   onDelete: (item: TagItem) => void;
@@ -39,7 +30,6 @@ export function TagsTable({
   items,
   total,
   page,
-  totalPages,
   onPageChange,
   onEdit,
   onDelete,
@@ -59,90 +49,78 @@ export function TagsTable({
       onSearchChange={onSearchChange}
       onActionClick={onActionClick}
     >
-      <Table>
-        <TableHeader>
-          <TableRow className="bg-[#063e8e] hover:bg-[#063e8e]">
-            <TableHead className="w-[320px] py-4 text-center text-white">
-              Tên tag
-            </TableHead>
-            <TableHead className="py-4 text-center text-white">Slug</TableHead>
-            <TableHead className="w-[170px] py-4 text-center text-white">
-              Ngày tạo
-            </TableHead>
-            <TableHead className="w-[170px] py-4 text-center text-white">
-              Ngày cập nhật
-            </TableHead>
-            <TableHead className="w-[120px] py-4 text-center text-white">
-              Thao tác
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {!isReady ? (
-            Array.from({ length: 4 }).map((_, index) => (
-              <TableRow key={index} className="hover:bg-transparent">
-                {Array.from({ length: 5 }).map((__, cellIndex) => (
-                  <TableCell key={cellIndex} className="py-4">
-                    <div className="h-5 rounded-full bg-[#063e8e]/10" />
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))
-          ) : items.length === 0 ? (
-            <TableRow>
-              <TableCell colSpan={5} className="py-14 text-center text-gray-700">
-                Không có tag nào phù hợp.
-              </TableCell>
-            </TableRow>
-          ) : (
-            items.map((item) => (
-              <TableRow key={item.id} className="hover:bg-[#063e8e]/[0.03]">
-                <TableCell className="px-4 py-4">
-                  <Badge
-                    variant="outline"
-                    className="rounded-full border-[#063e8e]/20 bg-[#063e8e]/[0.04] px-3 py-1 text-[#063e8e]"
-                  >
-                    <Tag className="mr-1.5 h-3.5 w-3.5" />
-                    {item.name}
-                  </Badge>
-                </TableCell>
-                <TableCell className="px-4 py-4 font-mono text-sm text-gray-700">
-                  <Hash className="mr-1 inline h-3.5 w-3.5 text-[#063e8e]" />
-                  {item.slug}
-                </TableCell>
-                <TableCell className="px-4 py-4 text-center text-gray-700">
-                  {item.created_at ? dayjs(item.created_at).format("DD/MM/YYYY") : "-"}
-                </TableCell>
-                <TableCell className="px-4 py-4 text-center text-gray-700">
-                  {item.updated_at ? dayjs(item.updated_at).format("DD/MM/YYYY") : "-"}
-                </TableCell>
-                <TableCell className="px-4 py-4">
-                  <AdminRowActions
-                    actions={[
-                      { kind: "edit", label: "Chỉnh sửa tag", onClick: () => onEdit(item) },
-                      { kind: "delete", label: "Xóa tag", onClick: () => onDelete(item) },
-                    ]}
-                  />
-                </TableCell>
-              </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
-
-      {totalPages > 1 ? (
-        <div className="flex flex-col gap-3 border-t border-[#063e8e]/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm text-gray-700">
-            Hiển thị {(page - 1) * PAGE_SIZE + 1} đến{" "}
-            {Math.min(page * PAGE_SIZE, total)} của {total} tag
-          </div>
-          <Pagination
-            page={page}
-            pageCount={totalPages}
-            onChangePage={onPageChange}
-          />
-        </div>
-      ) : null}
+      <AdminDataTable
+        rows={items}
+        getRowKey={(item) => item.id}
+        isLoading={!isReady}
+        loadingRowCount={4}
+        emptyText="Không có tag nào phù hợp."
+        columns={[
+          {
+            key: "name",
+            header: "Tên tag",
+            headerClassName: "w-[320px]",
+            cellClassName: "px-4",
+            cell: (item) => (
+              <Badge
+                variant="outline"
+                className="rounded-full border-[#063e8e]/20 bg-[#063e8e]/[0.04] px-3 py-1 text-[#063e8e]"
+              >
+                <Tag className="mr-1.5 h-3.5 w-3.5" />
+                {item.name}
+              </Badge>
+            ),
+          },
+          {
+            key: "slug",
+            header: "Slug",
+            cellClassName: "px-4 font-mono text-sm text-gray-700",
+            cell: (item) => (
+              <>
+                <Hash className="mr-1 inline h-3.5 w-3.5 text-[#063e8e]" />
+                {item.slug}
+              </>
+            ),
+          },
+          {
+            key: "created_at",
+            header: "Ngày tạo",
+            headerClassName: "w-[170px]",
+            align: "center",
+            cellClassName: "px-4 text-gray-700",
+            cell: (item) => (item.created_at ? dayjs(item.created_at).format("DD/MM/YYYY") : "-"),
+          },
+          {
+            key: "updated_at",
+            header: "Ngày cập nhật",
+            headerClassName: "w-[170px]",
+            align: "center",
+            cellClassName: "px-4 text-gray-700",
+            cell: (item) => (item.updated_at ? dayjs(item.updated_at).format("DD/MM/YYYY") : "-"),
+          },
+          {
+            key: "actions",
+            header: "Thao tác",
+            headerClassName: "w-[120px]",
+            cellClassName: "px-4",
+            cell: (item) => (
+              <AdminRowActions
+                actions={[
+                  { kind: "edit", label: "Chỉnh sửa tag", onClick: () => onEdit(item) },
+                  { kind: "delete", label: "Xóa tag", onClick: () => onDelete(item) },
+                ]}
+              />
+            ),
+          },
+        ]}
+        pagination={{
+          page,
+          pageSize: PAGE_SIZE,
+          total,
+          onPageChange,
+          itemLabel: "tag",
+        }}
+      />
     </AdminTableLayout>
   );
 }

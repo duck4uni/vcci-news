@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminDataTable } from "@/components/admin/admin-data-table";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -14,18 +15,9 @@ import { AdminDeleteDialog } from "@/components/admin/admin-delete-dialog";
 import { AdminRowActions } from "@/components/admin/admin-row-actions";
 import { AdminStatsGrid } from "@/components/admin/admin-stats-grid";
 import { AdminTableLayout } from "@/components/admin/admin-table-layout";
-import { Pagination } from "@/components/base/pagination";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import {
   useDeleteApiV10PostId,
   useGetApiV10Post,
@@ -285,132 +277,118 @@ export default function HeaderCategoryPostsPage() {
           router.push(`${createHref}?returnTo=${encodeURIComponent(listPath)}`)
         }
       >
-        <div className="scrollbar overflow-x-auto">
-          <Table className="min-w-[900px] table-fixed">
-            <TableHeader>
-              <TableRow className="border-0 bg-[#063e8e] hover:bg-[#063e8e]">
-                <TableHead className="w-[300px] py-4 text-center text-white">
-                  Tiêu đề
-                </TableHead>
-                <TableHead className="w-[150px] py-4 text-center text-white">
-                  Hình ảnh đại diện
-                </TableHead>
-                <TableHead className="w-40 py-4 text-center text-white">
-                  Loại bài viết
-                </TableHead>
-                <TableHead className="w-[170px] py-4 text-center text-white">
-                  Ngày xuất bản
-                </TableHead>
-                <TableHead className="w-[170px] py-4 text-center text-white">
-                  Ngày hết hạn
-                </TableHead>
-                <TableHead className="w-[130px] py-4 text-center text-white">
-                  Thao tác
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {!ready ? (
-                <HeaderCategoryPostsLoading />
-              ) : items.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="py-12 text-center text-sm text-gray-700">
-                    {total === 0
-                      ? "Danh mục này chưa có bài viết nào."
-                      : "Không có bài viết nào phù hợp."}
-                  </TableCell>
-                </TableRow>
-              ) : (
-                items.map((item, index) => (
-                  <TableRow
-                    key={item.id}
-                    className={index % 2 === 0 ? "bg-white" : "bg-[#063e8e]/[0.03]"}
-                  >
-                    <TableCell className="py-4">
-                      <div className="space-y-2">
-                        <p className="line-clamp-2 text-sm font-semibold text-black">
-                          {item.title}
-                        </p>
-                        {item.type === "tintuc" && item.is_featured ? (
-                          <span className="inline-flex items-center rounded-full border border-[#063e8e]/20 bg-[#063e8e]/10 px-2.5 py-1 text-xs font-medium text-[#063e8e]">
-                            <Star className="mr-1.5 h-3.5 w-3.5 fill-current" />
-                            Tin nổi bật
-                          </span>
-                        ) : null}
-                      </div>
-                    </TableCell>
-
-                    <TableCell className="text-center">
-                      <div className="relative mx-auto h-16 w-24 overflow-hidden rounded-xl border border-[#063e8e]/15 bg-[#063e8e]/[0.03]">
-                        {item.thumbnail ? (
-                          <Image
-                            src={item.thumbnail.url}
-                            alt={item.thumbnail.alt || item.thumbnail.name}
-                            fill
-                            className="object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full items-center justify-center text-xs text-gray-700">
-                            Không có ảnh
-                          </div>
-                        )}
-                      </div>
-                    </TableCell>
-
-                    <TableCell className="text-center">
-                      <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
-                        {ADMIN_NEWS_TYPE_LABELS[item.type]}
-                      </Badge>
-                    </TableCell>
-
-                    <TableCell className="text-center text-sm text-gray-700">
-                      {formatDateTime(item.published_at)}
-                    </TableCell>
-
-                    <TableCell className="text-center text-sm text-gray-700">
-                      {formatDateTime(item.expired_at)}
-                    </TableCell>
-
-                    <TableCell className="text-center">
-                      <AdminRowActions
-                        actions={[
-                          {
-                            kind: item.is_hidden ? "hidden" : "visible",
-                            label: item.is_hidden
-                              ? "Bài viết đang ẩn"
-                              : "Bài viết đang hiển thị",
-                          },
-                          {
-                            kind: "edit",
-                            label: "Chỉnh sửa bài viết",
-                            onClick: () =>
-                              router.push(
-                                `/admin/news/${item.id}?returnTo=${encodeURIComponent(listPath)}`,
-                              ),
-                          },
-                          {
-                            kind: "delete",
-                            label: "Xóa bài viết",
-                            onClick: () => setDeleteTarget(item),
-                          },
-                        ]}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-[#063e8e]/10 px-4 py-3">
-            <div className="text-sm text-gray-700">
-              Hiển thị {(page - 1) * PAGE_SIZE + 1} đến{" "}
-              {Math.min(page * PAGE_SIZE, total)} của {total} bài viết
-            </div>
-            <Pagination page={page} pageCount={totalPages} onChangePage={handlePageChange} />
-          </div>
-        )}
+        <AdminDataTable
+          rows={items}
+          getRowKey={(item) => item.id}
+          isLoading={!ready}
+          loadingRows={<HeaderCategoryPostsLoading />}
+          emptyText={
+            total === 0 ? "Danh mục này chưa có bài viết nào." : "Không có bài viết nào phù hợp."
+          }
+          tableClassName="min-w-[900px] table-fixed"
+          columns={[
+            {
+              key: "title",
+              header: "Tiêu đề",
+              headerClassName: "w-[300px]",
+              cellClassName: "py-4",
+              cell: (item) => (
+                <div className="space-y-2">
+                  <p className="line-clamp-2 text-sm font-semibold text-black">{item.title}</p>
+                  {item.type === "tintuc" && item.is_featured ? (
+                    <span className="inline-flex items-center rounded-full border border-[#063e8e]/20 bg-[#063e8e]/10 px-2.5 py-1 text-xs font-medium text-[#063e8e]">
+                      <Star className="mr-1.5 h-3.5 w-3.5 fill-current" />
+                      Tin nổi bật
+                    </span>
+                  ) : null}
+                </div>
+              ),
+            },
+            {
+              key: "thumbnail",
+              header: "Hình ảnh đại diện",
+              headerClassName: "w-[150px]",
+              align: "center",
+              cell: (item) => (
+                <div className="relative mx-auto h-16 w-24 overflow-hidden rounded-xl border border-[#063e8e]/15 bg-[#063e8e]/[0.03]">
+                  {item.thumbnail ? (
+                    <Image
+                      src={item.thumbnail.url}
+                      alt={item.thumbnail.alt || item.thumbnail.name}
+                      fill
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-xs text-gray-700">
+                      Không có ảnh
+                    </div>
+                  )}
+                </div>
+              ),
+            },
+            {
+              key: "type",
+              header: "Loại bài viết",
+              headerClassName: "w-40",
+              align: "center",
+              cell: (item) => (
+                <Badge variant="outline" className="border-[#063e8e]/25 text-[#063e8e]">
+                  {ADMIN_NEWS_TYPE_LABELS[item.type]}
+                </Badge>
+              ),
+            },
+            {
+              key: "published_at",
+              header: "Ngày xuất bản",
+              headerClassName: "w-[170px]",
+              align: "center",
+              cellClassName: "text-sm text-gray-700",
+              cell: (item) => formatDateTime(item.published_at),
+            },
+            {
+              key: "expired_at",
+              header: "Ngày hết hạn",
+              headerClassName: "w-[170px]",
+              align: "center",
+              cellClassName: "text-sm text-gray-700",
+              cell: (item) => formatDateTime(item.expired_at),
+            },
+            {
+              key: "actions",
+              header: "Thao tác",
+              headerClassName: "w-[130px]",
+              align: "center",
+              cell: (item) => (
+                <AdminRowActions
+                  actions={[
+                    {
+                      kind: item.is_hidden ? "hidden" : "visible",
+                      label: item.is_hidden ? "Bài viết đang ẩn" : "Bài viết đang hiển thị",
+                    },
+                    {
+                      kind: "edit",
+                      label: "Chỉnh sửa bài viết",
+                      onClick: () =>
+                        router.push(`/admin/news/${item.id}?returnTo=${encodeURIComponent(listPath)}`),
+                    },
+                    {
+                      kind: "delete",
+                      label: "Xóa bài viết",
+                      onClick: () => setDeleteTarget(item),
+                    },
+                  ]}
+                />
+              ),
+            },
+          ]}
+          pagination={{
+            page,
+            pageSize: PAGE_SIZE,
+            total,
+            onPageChange: handlePageChange,
+            itemLabel: "bài viết",
+          }}
+        />
       </AdminTableLayout>
 
       <AdminDeleteDialog
