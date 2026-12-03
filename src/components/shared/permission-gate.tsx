@@ -1,92 +1,67 @@
 "use client";
 
 import React from "react";
-import { usePermission } from "@/hooks/usePermission";
+import { useAnyPermission, usePermission } from "@/hooks/usePermission";
+import type { Actions, Modules, PermissionCheck } from "@/lib/types/permissions";
 
-interface PermissionGateProps {
+type PermissionGateProps = {
   children: React.ReactNode;
-  /** Một permission duy nhất, ví dụ: "posts:write" HOẶC resource + action riêng */
-  required?: string;
-  /** Resource khi dùng cùng với requiredAction */
-  resource?: string;
-  /** Action khi dùng cùng với requiredResource */
-  action?: string;
-  /** Nhiều permissions - cần tất cả (AND) hoặc ít nhất một (OR) */
-  requires?: string[];
-  /** Mode khi dùng requires: "all" = cần tất cả, "any" = cần ít nhất một */
-  mode?: "all" | "any";
-  /** Component thay thế khi không có quyền */
+  /** Component thay thế khi không có quyền (mặc định: không render gì) */
   fallback?: React.ReactNode;
-  /** Ẩn hoàn toàn khi không có quyền (mặc định: false - hiển thị fallback) */
-  hidden?: boolean;
-}
+} & (
+  | { module: Modules; action: Actions; anyOf?: never }
+  /** Cần ít nhất một trong các quyền */
+  | { anyOf: PermissionCheck[]; module?: never; action?: never }
+);
 
 /**
- * Component để kiểm soát hiển thị dựa trên permissions
+ * Ẩn/hiện UI theo quyền (CASL).
  *
  * @example
- * // Kiểm tra một permission
- * <PermissionGate required="posts:write">
- *   <Button>Create Post</Button>
+ * <PermissionGate module="POSTS" action="CREATE">
+ *   <Button>Tạo bài viết</Button>
  * </PermissionGate>
  *
- * // Kiểm tra với resource + action riêng
- * <PermissionGate resource="posts" action="write">
- *   <Button>Create Post</Button>
- * </PermissionGate>
- *
- * // Cần nhiều permissions
- * <PermissionGate requires={["posts:write", "posts:delete"]} mode="all">
- *   <Button>Full Post Control</Button>
- * </PermissionGate>
- *
- * // Hiển thị fallback khi không có quyền
- * <PermissionGate required="posts:delete" fallback={<DisabledButton />}>
- *   <Button>Delete</Button>
+ * <PermissionGate anyOf={[{ module: "LOGOS", action: "UPDATE" }, { module: "BANNERS", action: "UPDATE" }]} fallback={<DisabledButton />}>
+ *   <Button>Lưu</Button>
  * </PermissionGate>
  */
-export function PermissionGate({
-  children,
-  required,
-  resource,
-  action,
-  requires,
-  mode = "all",
-  fallback = null,
-  hidden = false,
-}: PermissionGateProps) {
-  // Xác định permission cuối cùng
-  let finalPermission: string | string[];
-
-  if (required) {
-    finalPermission = required;
-  } else if (resource && action) {
-    finalPermission = `${resource}:${action}`;
-  } else if (requires) {
-    finalPermission = requires;
-  } else {
-    console.warn("[PermissionGate] Missing permission configuration");
-    return hidden ? null : <>{fallback}</>;
-  }
-
-  // Kiểm tra permission với hook
-  // Khi finalPermission là string có dấu ":" (vd "roles:write"), truyền 1 tham số
-  // Khi là string không có ":" + có resource/action, truyền 2 tham số riêng
-  // Khi là array, truyền array + mode
-  const hasPermission = usePermission(
-    finalPermission,
-    Array.isArray(finalPermission) ? mode : undefined,
+export function PermissionGate(props: PermissionGateProps) {
+  return props.anyOf ? (
+    <AnyPermissionGate checks={props.anyOf} fallback={props.fallback}>
+      {props.children}
+    </AnyPermissionGate>
+  ) : (
+    <SinglePermissionGate module={props.module} action={props.action} fallback={props.fallback}>
+      {props.children}
+    </SinglePermissionGate>
   );
+}
 
-  if (hasPermission) {
-    return <>{children}</>;
-  }
+function SinglePermissionGate({
+  module,
+  action,
+  fallback = null,
+  children,
+}: {
+  module: Modules;
+  action: Actions;
+  fallback?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return <>{usePermission(module, action) ? children : fallback}</>;
+}
 
-  if (hidden) {
-    return null;
-  }
-
-  return <>{fallback}</>;
+function AnyPermissionGate({
+  checks,
+  fallback = null,
+  children,
+}: {
+  checks: PermissionCheck[];
+  fallback?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return <>{useAnyPermission(checks) ? children : fallback}</>;
 }
 
 /**
@@ -140,33 +115,4 @@ export function NoPermissionMessage({
       )}
     </div>
   );
-}
-
-/**
- * Component để redirect khi không có quyền
- * Sử dụng trong các page components
- */
-export function PermissionRedirect({
-  required,
-  redirectTo = "/admin/no-permission",
-}: {
-  required: string | string[];
-  redirectTo?: string;
-}) {
-  const hasPermission = usePermission(
-    Array.isArray(required) ? required : [required],
-    "any",
-  );
-
-  React.useEffect(() => {
-    if (!hasPermission) {
-      window.location.href = redirectTo;
-    }
-  }, [hasPermission, redirectTo]);
-
-  if (!hasPermission) {
-    return null;
-  }
-
-  return null;
 }

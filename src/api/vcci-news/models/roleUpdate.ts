@@ -5,15 +5,16 @@
  * Generated API documentation
  * OpenAPI spec version: 1.0.0
  */
+import type { RolePermissionItem } from './rolePermissionItem';
 
 export interface RoleUpdate {
-  /** @maxLength 100 */
+  /** @maxLength 50 */
   name?: string;
   /**
    * @maxLength 500
    * @nullable
    */
   description?: string | null;
-  /** Danh sách permission strings (ghi đà toàn bộ permissions hiện tại) */
-  permissions?: string[];
+  /** Nếu gửi: ghi đè toàn bộ permissions hiện tại của role */
+  permissions?: RolePermissionItem[];
 }

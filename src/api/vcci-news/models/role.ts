@@ -5,10 +5,12 @@
  * Generated API documentation
  * OpenAPI spec version: 1.0.0
  */
+import type { RolePermissionItem } from './rolePermissionItem';
+import type { _RoleCount } from './_roleCount';
 
 export interface Role {
   id: string;
-  /** @maxLength 100 */
+  /** @maxLength 50 */
   name: string;
   /**
    * @maxLength 500
@@ -23,6 +25,10 @@ export interface Role {
   created_by?: string | null;
   /** @nullable */
   updated_by?: string | null;
-  /** Danh sách permission strings (vd: 'posts:read', 'posts:write') */
-  permissions?: string[];
+  /** Role hệ thống: không xoá/đổi tên được */
+  is_system?: boolean;
+  /** Permissions đã gán cho role, dạng {module, action} */
+  permissions?: RolePermissionItem[];
+  /** Số user đang giữ role và số permission đã gán */
+  _count?: _RoleCount;
 }

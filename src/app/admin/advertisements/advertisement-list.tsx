@@ -90,9 +90,9 @@ export function AdvertisementList({
   previewAspect = "16 / 10",
   note,
 }: AdvertisementListProps) {
-  const canRead = usePermission("advertisements", "read");
-  const canWrite = usePermission("advertisements", "write");
-  const canDelete = usePermission("advertisements", "delete");
+  const canRead = usePermission("ADVERTISEMENTS", "READ");
+  const canWrite = usePermission("ADVERTISEMENTS", "UPDATE");
+  const canDelete = usePermission("ADVERTISEMENTS", "DELETE");
   const queryClient = useQueryClient();
 
   const [currentPage, setCurrentPage] = useState(1);
@@ -265,7 +265,7 @@ export function AdvertisementList({
             {description} ({total} quảng cáo)
           </p>
         </div>
-        <PermissionGate required="advertisements:write">
+        <PermissionGate module="ADVERTISEMENTS" action="CREATE">
           <Button
             onClick={handleCreate}
             className="rounded-xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
@@ -426,7 +426,7 @@ export function AdvertisementList({
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1">
-                            <PermissionGate required="advertisements:write">
+                            <PermissionGate module="ADVERTISEMENTS" action="UPDATE">
                               <Button
                                 variant="ghost"
                                 size="sm"
@@ -436,7 +436,7 @@ export function AdvertisementList({
                                 <Edit className="h-4 w-4" />
                               </Button>
                             </PermissionGate>
-                            <PermissionGate required="advertisements:delete">
+                            <PermissionGate module="ADVERTISEMENTS" action="DELETE">
                               <Button
                                 variant="ghost"
                                 size="sm"

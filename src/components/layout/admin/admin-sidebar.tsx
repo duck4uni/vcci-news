@@ -28,6 +28,7 @@ import links from "@/links";
 import { useSidebarStore } from "@/hooks/use-admin-sidebar";
 import { cn } from "@/lib/utils";
 import useUserStore from "@/store/useUserStore";
+import { canAccessAny, getRoutePermissions } from "@/config/permissions";
 
 type LogoListEnvelope = {
   data?: {
@@ -37,13 +38,12 @@ type LogoListEnvelope = {
   };
 };
 
-type NavChild = { name: string; href: string; permission?: string };
+type NavChild = { name: string; href: string };
 type NavItem = {
   name: string;
   icon: React.ComponentType<{ className?: string }>;
   href?: string;
   children?: NavChild[];
-  permission?: string;
 };
 
 // Navigation với permissions
@@ -52,72 +52,61 @@ const navigation: NavItem[] = [
     name: "Cấu hình chung",
     href: "/admin/base-config",
     icon: Settings,
-    permission: "settings:read",
   },
   {
     name: "Cấu hình danh mục",
     href: "/admin/header-config",
     icon: Layers,
-    permission: "categories:read",
   },
   {
     name: "Quản lý bài viết",
     href: "/admin/news",
     icon: Newspaper,
-    permission: "posts:read",
   },
   {
     name: "Quản lý tag tìm kiếm",
     href: "/admin/tags",
     icon: Tags,
-    permission: "tags:read",
   },
   {
     name: "Quản lý video",
     href: "/admin/videos",
     icon: Video,
-    permission: "videos:read",
   },
   {
     name: "Quản lý Email đăng ký",
     href: "/admin/contact-management/newsletter-emails",
     icon: Mail,
-    permission: "newsletter:read",
   },
-  { name: "Quản lý ảnh", href: "/admin/media", icon: ImagePlus, permission: "files:read" },
+  { name: "Quản lý ảnh", href: "/admin/media", icon: ImagePlus },
   {
     name: "Quản lý quảng cáo",
     href: "/admin/advertisements",
     icon: Megaphone,
-    permission: "advertisements:read",
   },
   //   {
   //     name: "Sơ đồ tổ chức",
   //     href: "/admin/so-do-to-chuc",
   //     icon: Network,
-  //     permission: "settings:read",
   //   },
 ];
 
-// Admin system menu - chỉ system_admin thấy
+// Admin system menu - hiển thị theo quyền ROLES/USERS
 const adminSystemMenu: NavItem[] = [
   {
     name: "Quản lý vai trò",
     href: "/admin/roles",
     icon: Shield,
-    permission: "roles:read",
   },
   {
     name: "Quản lý người dùng",
     href: "/admin/users",
     icon: UserCog,
-    permission: "users:read",
   },
   {
     name: "Yêu cầu reset MK",
     href: "/admin/password-reset-requests",
     icon: KeyRound,
-    permission: "users:read",
   },
 ];
 
@@ -127,7 +116,8 @@ export function AdminSidebar() {
   const pathname = usePathname();
   const { close, isOpen } = useSidebarStore();
   const [expandedGroups, setExpandedGroups] = React.useState<Record<string, boolean>>({});
-  const userPermissions = useUserStore((state) => state.appUser?.permissions) || [];
+  // Subscribe để re-render menu khi quyền thay đổi (ability được cập nhật cùng lúc với store)
+  useUserStore((state) => state.appUser?.permissions);
   const userRoles = useUserStore((state) => state.appUser?.roles) || [];
 
   const { data: logoData } = useGetApiV10Logo(
@@ -147,14 +137,11 @@ export function AdminSidebar() {
     }
   );
 
-  // Helper function để kiểm tra permission
-  const hasPermission = React.useCallback(
-    (permission: string | undefined) => {
-      if (!permission) return true;
-      return userPermissions.includes(permission);
-    },
-    [userPermissions]
-  );
+  // Quyền hiển thị menu lấy từ ADMIN_ROUTE_PERMISSIONS (cùng nguồn với route guard)
+  const hasPermission = (href: string | undefined) => {
+    const required = href ? getRoutePermissions(href) : undefined;
+    return !required || canAccessAny(required);
+  };
 
   const isItemActive = React.useCallback(
     (href: string) => {
@@ -182,10 +169,10 @@ export function AdminSidebar() {
   };
 
   // Filter navigation items based on permissions
-  const filteredNavigation = navigation.filter((item) => hasPermission(item.permission));
+  const filteredNavigation = navigation.filter((item) => hasPermission(item.href));
 
   // Filter admin system menu based on permissions
-  const filteredAdminMenu = adminSystemMenu.filter((item) => hasPermission(item.permission));
+  const filteredAdminMenu = adminSystemMenu.filter((item) => hasPermission(item.href));
 
   return (
     <aside

@@ -56,8 +56,8 @@ const formatDateTime = (value?: string | null) => {
 };
 
 export default function AdminOrgChartPage() {
-	const canRead = usePermission("settings", "read");
-	const canWrite = usePermission("settings", "write");
+	const canRead = usePermission("ORG_CHART", "READ");
+	const canWrite = usePermission("ORG_CHART", "UPDATE");
 
 	const controllerRef = useRef<OrgChartEditorController | null>(null);
 	const [editorReady, setEditorReady] = useState(false);

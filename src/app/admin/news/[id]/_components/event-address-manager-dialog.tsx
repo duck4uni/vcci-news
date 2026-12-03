@@ -154,7 +154,7 @@ export function EventAddressManagerDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <PermissionGate required="settings:write">
+        <PermissionGate module="EVENT_ADDRESSES" action="CREATE">
           <div className="flex gap-2">
             <Input
               value={newInformation}
@@ -251,8 +251,8 @@ export function EventAddressManagerDialog({
                 ) : (
                   <>
                     <span className="text-sm text-gray-700">{item.information}</span>
-                    <PermissionGate required="settings:write">
-                      <div className="flex gap-1">
+                    <div className="flex gap-1">
+                      <PermissionGate module="EVENT_ADDRESSES" action="UPDATE">
                         <button
                           type="button"
                           onClick={() => handleStartEdit(item)}
@@ -261,6 +261,8 @@ export function EventAddressManagerDialog({
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
+                      </PermissionGate>
+                      <PermissionGate module="EVENT_ADDRESSES" action="DELETE">
                         <button
                           type="button"
                           onClick={() => setDeletingId(item.id)}
@@ -269,8 +271,8 @@ export function EventAddressManagerDialog({
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
-                      </div>
-                    </PermissionGate>
+                      </PermissionGate>
+                    </div>
                   </>
                 )}
               </div>
