@@ -1149,7 +1149,7 @@ export function AdminNewsFormContent() {
               <div>
                 <div className="mb-1.5 flex items-center justify-between gap-2">
                   <Label className="block text-gray-700">Địa điểm</Label>
-                  <PermissionGate required="settings:write">
+                  <PermissionGate module="EVENT_ADDRESSES" action="CREATE">
                     <button
                       type="button"
                       onClick={() => setIsAddressManagerOpen(true)}
@@ -1286,7 +1286,7 @@ export function AdminNewsFormContent() {
       />
 
       {!isCreate && newsId && (
-        <PermissionGate required="posts:read">
+        <PermissionGate module="POSTS" action="READ">
           <PostHistoryViewer postId={newsId} />
         </PermissionGate>
       )}

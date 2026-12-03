@@ -7,6 +7,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { NoPermissionMessage, PermissionGate } from "@/components/shared/permission-gate";
 import { usePermission } from "@/hooks/usePermission";
+import { buildPermissionSet, permissionSetToArray } from "@/config/permissions";
+import { useGetApiV10Permission } from "@/api/vcci-news/endpoints/permission";
+import { requestCurrentUserRefresh } from "@/hooks/useSyncCurrentUser";
 
 // API imports
 import {
@@ -16,14 +19,14 @@ import {
   useDeleteApiV10RoleId,
 } from "@/api/vcci-news/endpoints/role";
 
-import { Role, EditForm } from "./_components/types";
+import { Role, EditForm, PermissionModuleDef } from "./_components/types";
 import { RoleCard } from "./_components/RoleCard";
 import { EditRoleDialog } from "./_components/EditRoleDialog";
 import { DeleteRoleDialog } from "./_components/DeleteRoleDialog";
 import { Pagination } from "./_components/Pagination";
 
 export default function RolesPage() {
-  const canReadRoles = usePermission("roles", "read");
+  const canReadRoles = usePermission("ROLES", "READ");
   const queryClient = useQueryClient();
 
   const [selectedRole, setSelectedRole] = useState<Role | null>(null);
@@ -31,7 +34,7 @@ export default function RolesPage() {
   const [editForm, setEditForm] = useState<EditForm>({
     name: "",
     description: "",
-    permissions: [],
+    permissions: new Set(),
   });
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
@@ -42,6 +45,13 @@ export default function RolesPage() {
     page: currentPage,
     pageSize: 10,
   });
+
+  // Registry quyền (module/action) từ BE - tĩnh theo bản deploy nên cache lâu
+  const { data: permissionData, isLoading: isLoadingModules } = useGetApiV10Permission({
+    query: { enabled: canReadRoles, staleTime: Infinity },
+  });
+  const permissionModules =
+    ((permissionData as unknown as { responseData?: PermissionModuleDef[] })?.responseData) ?? [];
 
   // Mutations
   const createRoleMutation = usePostApiV10Role();
@@ -56,7 +66,7 @@ export default function RolesPage() {
   // Handlers
   const handleCreateRole = () => {
     setSelectedRole(null);
-    setEditForm({ name: "", description: "", permissions: [] });
+    setEditForm({ name: "", description: "", permissions: new Set() });
     setIsEditDialogOpen(true);
   };
 
@@ -65,7 +75,7 @@ export default function RolesPage() {
     setEditForm({
       name: role.name,
       description: role.description || "",
-      permissions: role.permissions || [],
+      permissions: buildPermissionSet(role.permissions),
     });
     setIsEditDialogOpen(true);
   };
@@ -75,22 +85,13 @@ export default function RolesPage() {
     setIsDeleteDialogOpen(true);
   };
 
-  const handleTogglePermission = (permission: string) => {
-    setEditForm((prev) => ({
-      ...prev,
-      permissions: prev.permissions.includes(permission)
-        ? prev.permissions.filter((p) => p !== permission)
-        : [...prev.permissions, permission],
-    }));
-  };
-
   const handleSaveRole = async () => {
     if (!editForm.name.trim()) {
       toast.error("Vui lòng nhập tên vai trò");
       return;
     }
 
-    if (editForm.permissions.length === 0) {
+    if (editForm.permissions.size === 0) {
       toast.error("Vui lòng chọn ít nhất một quyền");
       return;
     }
@@ -101,9 +102,9 @@ export default function RolesPage() {
         await updateRoleMutation.mutateAsync({
           id: selectedRole.id,
           data: {
-            name: editForm.name,
+            name: editForm.name.trim(),
             description: editForm.description || null,
-            permissions: editForm.permissions,
+            permissions: permissionSetToArray(editForm.permissions),
           },
         });
         toast.success("Cập nhật vai trò thành công!");
@@ -111,15 +112,17 @@ export default function RolesPage() {
         // Create new role with permissions
         await createRoleMutation.mutateAsync({
           data: {
-            name: editForm.name,
+            name: editForm.name.trim(),
             description: editForm.description || undefined,
-            permissions: editForm.permissions,
+            permissions: permissionSetToArray(editForm.permissions),
           },
         });
         toast.success("Tạo vai trò thành công!");
       }
       setIsEditDialogOpen(false);
       queryClient.invalidateQueries({ queryKey: ["/api/v1.0/role"], exact: false });
+      // Quyền của chính user có thể vừa đổi -> làm mới /auth/me
+      requestCurrentUserRefresh();
     } catch (error: unknown) {
       const err = error as { message?: string };
       toast.error(err?.message || "Lưu vai trò thất bại");
@@ -153,7 +156,7 @@ export default function RolesPage() {
             Quản lý vai trò và phân quyền cho người dùng ({totalRoles} vai trò)
           </p>
         </div>
-        <PermissionGate required="roles:write">
+        <PermissionGate module="ROLES" action="CREATE">
           <Button
             onClick={handleCreateRole}
             className="rounded-xl bg-[#063e8e] text-white hover:bg-[#063e8e]/90"
@@ -208,9 +211,10 @@ export default function RolesPage() {
         selectedRole={selectedRole}
         editForm={editForm}
         setEditForm={setEditForm}
-        onTogglePermission={handleTogglePermission}
+        permissionModules={permissionModules}
+        isLoadingModules={isLoadingModules}
         onSave={handleSaveRole}
-        isPending={createRoleMutation.isPending}
+        isPending={createRoleMutation.isPending || updateRoleMutation.isPending}
       />
 
       {/* Delete Confirmation Dialog */}

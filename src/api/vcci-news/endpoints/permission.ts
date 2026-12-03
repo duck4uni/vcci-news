@@ -7,7 +7,6 @@
  */
 import {
   useInfiniteQuery,
-  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
@@ -16,33 +15,23 @@ import type {
   DefinedUseInfiniteQueryResult,
   DefinedUseQueryResult,
   InfiniteData,
-  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
   UseInfiniteQueryOptions,
   UseInfiniteQueryResult,
-  UseMutationOptions,
-  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
-  DeleteApiV10PermissionBulk200,
-  GetApiV10PermissionId200,
-  GetApiV10PermissionParams,
-  PermissionBulkCreate,
-  PermissionBulkDelete,
-  PermissionUpdate,
-  PostApiV10PermissionBulk200,
-  PutApiV10PermissionId200,
-  ResponseGetAllData
+  GetApiV10Permission200,
+  UnauthorizedResponse
 } from '../models';
 
 import { useCustomClient } from '../mutator/custom-client';
-import type { ErrorType , BodyType } from '../mutator/custom-client';
+import type { ErrorType } from '../mutator/custom-client';
 
 
 
@@ -51,406 +40,20 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 /**
- * Retrieve a single permission record by its ID
- * @summary Get permission by ID
- */
-export const getApiV10PermissionId = (
-    id: string,
- options?: SecondParameter<typeof useCustomClient>,signal?: AbortSignal
-) => {
-      
-      
-      return useCustomClient<GetApiV10PermissionId200>(
-      {url: `/api/v1.0/permission/${id}`, method: 'GET', signal
-    },
-      options);
-    }
-  
-
-
-
-export const getGetApiV10PermissionIdInfiniteQueryKey = (id?: string,) => {
-    return [
-    'infinite', `/api/v1.0/permission/${id}`
-    ] as const;
-    }
-
-export const getGetApiV10PermissionIdQueryKey = (id?: string,) => {
-    return [
-    `/api/v1.0/permission/${id}`
-    ] as const;
-    }
-
-    
-export const getGetApiV10PermissionIdInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PermissionId>>>, TError = ErrorType<void>>(id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PermissionId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetApiV10PermissionIdInfiniteQueryKey(id);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV10PermissionId>>> = ({ signal }) => getApiV10PermissionId(id, requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(id),  retry: 3, retryDelay: 1000,  ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PermissionId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetApiV10PermissionIdInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10PermissionId>>>
-export type GetApiV10PermissionIdInfiniteQueryError = ErrorType<void>
-
-
-export function useGetApiV10PermissionIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PermissionId>>>, TError = ErrorType<void>>(
- id: string, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PermissionId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getApiV10PermissionId>>,
-          TError,
-          Awaited<ReturnType<typeof getApiV10PermissionId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof useCustomClient>}
- , queryClient?: QueryClient
-  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10PermissionIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PermissionId>>>, TError = ErrorType<void>>(
- id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PermissionId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getApiV10PermissionId>>,
-          TError,
-          Awaited<ReturnType<typeof getApiV10PermissionId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof useCustomClient>}
- , queryClient?: QueryClient
-  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10PermissionIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PermissionId>>>, TError = ErrorType<void>>(
- id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PermissionId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
- , queryClient?: QueryClient
-  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get permission by ID
- */
-
-export function useGetApiV10PermissionIdInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10PermissionId>>>, TError = ErrorType<void>>(
- id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PermissionId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
- , queryClient?: QueryClient 
- ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetApiV10PermissionIdInfiniteQueryOptions(id,options)
-
-  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-/**
- * @summary Get permission by ID
- */
-export const prefetchGetApiV10PermissionIdInfiniteQuery = async <TData = Awaited<ReturnType<typeof getApiV10PermissionId>>, TError = ErrorType<void>>(
- queryClient: QueryClient, id: string, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10PermissionId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
-
-  ): Promise<QueryClient> => {
-
-  const queryOptions = getGetApiV10PermissionIdInfiniteQueryOptions(id,options)
-
-  await queryClient.prefetchInfiniteQuery(queryOptions);
-
-  return queryClient;
-}
-
-
-
-export const getGetApiV10PermissionIdQueryOptions = <TData = Awaited<ReturnType<typeof getApiV10PermissionId>>, TError = ErrorType<void>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PermissionId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetApiV10PermissionIdQueryKey(id);
-
-  
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV10PermissionId>>> = ({ signal }) => getApiV10PermissionId(id, requestOptions, signal);
-
-      
-
-      
-
-   return  { queryKey, queryFn, enabled: !!(id),  retry: 3, retryDelay: 1000,  ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiV10PermissionId>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetApiV10PermissionIdQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10PermissionId>>>
-export type GetApiV10PermissionIdQueryError = ErrorType<void>
-
-
-export function useGetApiV10PermissionId<TData = Awaited<ReturnType<typeof getApiV10PermissionId>>, TError = ErrorType<void>>(
- id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PermissionId>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getApiV10PermissionId>>,
-          TError,
-          Awaited<ReturnType<typeof getApiV10PermissionId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof useCustomClient>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10PermissionId<TData = Awaited<ReturnType<typeof getApiV10PermissionId>>, TError = ErrorType<void>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PermissionId>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof getApiV10PermissionId>>,
-          TError,
-          Awaited<ReturnType<typeof getApiV10PermissionId>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof useCustomClient>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10PermissionId<TData = Awaited<ReturnType<typeof getApiV10PermissionId>>, TError = ErrorType<void>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PermissionId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get permission by ID
- */
-
-export function useGetApiV10PermissionId<TData = Awaited<ReturnType<typeof getApiV10PermissionId>>, TError = ErrorType<void>>(
- id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PermissionId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetApiV10PermissionIdQueryOptions(id,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
-
-  return query;
-}
-
-/**
- * @summary Get permission by ID
- */
-export const prefetchGetApiV10PermissionIdQuery = async <TData = Awaited<ReturnType<typeof getApiV10PermissionId>>, TError = ErrorType<void>>(
- queryClient: QueryClient, id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10PermissionId>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
-
-  ): Promise<QueryClient> => {
-
-  const queryOptions = getGetApiV10PermissionIdQueryOptions(id,options)
-
-  await queryClient.prefetchQuery(queryOptions);
-
-  return queryClient;
-}
-
-
-
-/**
- * Update a single permission record by its ID
- * @summary Update permission by ID
- */
-export const putApiV10PermissionId = (
-    id: string,
-    permissionUpdate: BodyType<PermissionUpdate>,
- options?: SecondParameter<typeof useCustomClient>,) => {
-      
-      
-      return useCustomClient<PutApiV10PermissionId200>(
-      {url: `/api/v1.0/permission/${id}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: permissionUpdate
-    },
-      options);
-    }
-  
-
-
-export const getPutApiV10PermissionIdMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiV10PermissionId>>, TError,{id: string;data: BodyType<PermissionUpdate>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof putApiV10PermissionId>>, TError,{id: string;data: BodyType<PermissionUpdate>}, TContext> => {
-
-const mutationKey = ['putApiV10PermissionId'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiV10PermissionId>>, {id: string;data: BodyType<PermissionUpdate>}> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  putApiV10PermissionId(id,data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PutApiV10PermissionIdMutationResult = NonNullable<Awaited<ReturnType<typeof putApiV10PermissionId>>>
-    export type PutApiV10PermissionIdMutationBody = BodyType<PermissionUpdate>
-    export type PutApiV10PermissionIdMutationError = ErrorType<void>
-
-    /**
- * @summary Update permission by ID
- */
-export const usePutApiV10PermissionId = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiV10PermissionId>>, TError,{id: string;data: BodyType<PermissionUpdate>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof putApiV10PermissionId>>,
-        TError,
-        {id: string;data: BodyType<PermissionUpdate>},
-        TContext
-      > => {
-
-      const mutationOptions = getPutApiV10PermissionIdMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
- * Create multiple permission records at once
- * @summary Bulk create permissions
- */
-export const postApiV10PermissionBulk = (
-    permissionBulkCreate: BodyType<PermissionBulkCreate>,
- options?: SecondParameter<typeof useCustomClient>,signal?: AbortSignal
-) => {
-      
-      
-      return useCustomClient<PostApiV10PermissionBulk200>(
-      {url: `/api/v1.0/permission/bulk`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: permissionBulkCreate, signal
-    },
-      options);
-    }
-  
-
-
-export const getPostApiV10PermissionBulkMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV10PermissionBulk>>, TError,{data: BodyType<PermissionBulkCreate>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof postApiV10PermissionBulk>>, TError,{data: BodyType<PermissionBulkCreate>}, TContext> => {
-
-const mutationKey = ['postApiV10PermissionBulk'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV10PermissionBulk>>, {data: BodyType<PermissionBulkCreate>}> = (props) => {
-          const {data} = props ?? {};
-
-          return  postApiV10PermissionBulk(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PostApiV10PermissionBulkMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV10PermissionBulk>>>
-    export type PostApiV10PermissionBulkMutationBody = BodyType<PermissionBulkCreate>
-    export type PostApiV10PermissionBulkMutationError = ErrorType<void>
-
-    /**
- * @summary Bulk create permissions
- */
-export const usePostApiV10PermissionBulk = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV10PermissionBulk>>, TError,{data: BodyType<PermissionBulkCreate>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof postApiV10PermissionBulk>>,
-        TError,
-        {data: BodyType<PermissionBulkCreate>},
-        TContext
-      > => {
-
-      const mutationOptions = getPostApiV10PermissionBulkMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
- * Delete multiple permission records by their IDs
- * @summary Bulk delete permissions
- */
-export const deleteApiV10PermissionBulk = (
-    permissionBulkDelete: BodyType<PermissionBulkDelete>,
- options?: SecondParameter<typeof useCustomClient>,) => {
-      
-      
-      return useCustomClient<DeleteApiV10PermissionBulk200>(
-      {url: `/api/v1.0/permission/bulk`, method: 'DELETE',
-      headers: {'Content-Type': 'application/json', },
-      data: permissionBulkDelete
-    },
-      options);
-    }
-  
-
-
-export const getDeleteApiV10PermissionBulkMutationOptions = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiV10PermissionBulk>>, TError,{data: BodyType<PermissionBulkDelete>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof deleteApiV10PermissionBulk>>, TError,{data: BodyType<PermissionBulkDelete>}, TContext> => {
-
-const mutationKey = ['deleteApiV10PermissionBulk'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApiV10PermissionBulk>>, {data: BodyType<PermissionBulkDelete>}> = (props) => {
-          const {data} = props ?? {};
-
-          return  deleteApiV10PermissionBulk(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type DeleteApiV10PermissionBulkMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApiV10PermissionBulk>>>
-    export type DeleteApiV10PermissionBulkMutationBody = BodyType<PermissionBulkDelete>
-    export type DeleteApiV10PermissionBulkMutationError = ErrorType<void>
-
-    /**
- * @summary Bulk delete permissions
- */
-export const useDeleteApiV10PermissionBulk = <TError = ErrorType<void>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApiV10PermissionBulk>>, TError,{data: BodyType<PermissionBulkDelete>}, TContext>, request?: SecondParameter<typeof useCustomClient>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof deleteApiV10PermissionBulk>>,
-        TError,
-        {data: BodyType<PermissionBulkDelete>},
-        TContext
-      > => {
-
-      const mutationOptions = getDeleteApiV10PermissionBulkMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    /**
- * Retrieve a list of permissions with pagination, filtering and sorting. Also returns structured permissions grouped by resource.
- * @summary Get all permissions
+ * Trả về registry quyền tĩnh khai báo trong BE (`src/constants/permissions.ts`),
+nhóm theo module kèm nhãn tiếng Việt. FE dùng để render ma trận phân quyền.
+Quyền thực tế của user nằm ở `GET /auth/me` (`permissions: [{module, action}]`).
+
+ * @summary Get permission registry
  */
 export const getApiV10Permission = (
-    params?: GetApiV10PermissionParams,
+    
  options?: SecondParameter<typeof useCustomClient>,signal?: AbortSignal
 ) => {
       
       
-      return useCustomClient<ResponseGetAllData>(
-      {url: `/api/v1.0/permission`, method: 'GET',
-        params, signal
+      return useCustomClient<GetApiV10Permission200>(
+      {url: `/api/v1.0/permission`, method: 'GET', signal
     },
       options);
     }
@@ -458,29 +61,29 @@ export const getApiV10Permission = (
 
 
 
-export const getGetApiV10PermissionInfiniteQueryKey = (params?: GetApiV10PermissionParams,) => {
+export const getGetApiV10PermissionInfiniteQueryKey = () => {
     return [
-    'infinite', `/api/v1.0/permission`, ...(params ? [params]: [])
+    'infinite', `/api/v1.0/permission`
     ] as const;
     }
 
-export const getGetApiV10PermissionQueryKey = (params?: GetApiV10PermissionParams,) => {
+export const getGetApiV10PermissionQueryKey = () => {
     return [
-    `/api/v1.0/permission`, ...(params ? [params]: [])
+    `/api/v1.0/permission`
     ] as const;
     }
 
     
-export const getGetApiV10PermissionInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Permission>>>, TError = ErrorType<unknown>>(params?: GetApiV10PermissionParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+export const getGetApiV10PermissionInfiniteQueryOptions = <TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Permission>>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetApiV10PermissionInfiniteQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV10PermissionInfiniteQueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV10Permission>>> = ({ signal }) => getApiV10Permission(params, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV10Permission>>> = ({ signal }) => getApiV10Permission(requestOptions, signal);
 
       
 
@@ -490,11 +93,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiV10PermissionInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10Permission>>>
-export type GetApiV10PermissionInfiniteQueryError = ErrorType<unknown>
+export type GetApiV10PermissionInfiniteQueryError = ErrorType<UnauthorizedResponse>
 
 
-export function useGetApiV10PermissionInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Permission>>>, TError = ErrorType<unknown>>(
- params: undefined |  GetApiV10PermissionParams, options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>> & Pick<
+export function useGetApiV10PermissionInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Permission>>>, TError = ErrorType<UnauthorizedResponse>>(
+  options: { query:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV10Permission>>,
           TError,
@@ -503,8 +106,8 @@ export function useGetApiV10PermissionInfinite<TData = InfiniteData<Awaited<Retu
       >, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10PermissionInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Permission>>>, TError = ErrorType<unknown>>(
- params?: GetApiV10PermissionParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>> & Pick<
+export function useGetApiV10PermissionInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Permission>>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV10Permission>>,
           TError,
@@ -513,20 +116,20 @@ export function useGetApiV10PermissionInfinite<TData = InfiniteData<Awaited<Retu
       >, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10PermissionInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Permission>>>, TError = ErrorType<unknown>>(
- params?: GetApiV10PermissionParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+export function useGetApiV10PermissionInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Permission>>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get all permissions
+ * @summary Get permission registry
  */
 
-export function useGetApiV10PermissionInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Permission>>>, TError = ErrorType<unknown>>(
- params?: GetApiV10PermissionParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+export function useGetApiV10PermissionInfinite<TData = InfiniteData<Awaited<ReturnType<typeof getApiV10Permission>>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient 
  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiV10PermissionInfiniteQueryOptions(params,options)
+  const queryOptions = getGetApiV10PermissionInfiniteQueryOptions(options)
 
   const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -536,14 +139,14 @@ export function useGetApiV10PermissionInfinite<TData = InfiniteData<Awaited<Retu
 }
 
 /**
- * @summary Get all permissions
+ * @summary Get permission registry
  */
-export const prefetchGetApiV10PermissionInfiniteQuery = async <TData = Awaited<ReturnType<typeof getApiV10Permission>>, TError = ErrorType<unknown>>(
- queryClient: QueryClient, params?: GetApiV10PermissionParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+export const prefetchGetApiV10PermissionInfiniteQuery = async <TData = Awaited<ReturnType<typeof getApiV10Permission>>, TError = ErrorType<UnauthorizedResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getGetApiV10PermissionInfiniteQueryOptions(params,options)
+  const queryOptions = getGetApiV10PermissionInfiniteQueryOptions(options)
 
   await queryClient.prefetchInfiniteQuery(queryOptions);
 
@@ -552,16 +155,16 @@ export const prefetchGetApiV10PermissionInfiniteQuery = async <TData = Awaited<R
 
 
 
-export const getGetApiV10PermissionQueryOptions = <TData = Awaited<ReturnType<typeof getApiV10Permission>>, TError = ErrorType<unknown>>(params?: GetApiV10PermissionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+export const getGetApiV10PermissionQueryOptions = <TData = Awaited<ReturnType<typeof getApiV10Permission>>, TError = ErrorType<UnauthorizedResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getGetApiV10PermissionQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getGetApiV10PermissionQueryKey();
 
   
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV10Permission>>> = ({ signal }) => getApiV10Permission(params, requestOptions, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiV10Permission>>> = ({ signal }) => getApiV10Permission(requestOptions, signal);
 
       
 
@@ -571,11 +174,11 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetApiV10PermissionQueryResult = NonNullable<Awaited<ReturnType<typeof getApiV10Permission>>>
-export type GetApiV10PermissionQueryError = ErrorType<unknown>
+export type GetApiV10PermissionQueryError = ErrorType<UnauthorizedResponse>
 
 
-export function useGetApiV10Permission<TData = Awaited<ReturnType<typeof getApiV10Permission>>, TError = ErrorType<unknown>>(
- params: undefined |  GetApiV10PermissionParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>> & Pick<
+export function useGetApiV10Permission<TData = Awaited<ReturnType<typeof getApiV10Permission>>, TError = ErrorType<UnauthorizedResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV10Permission>>,
           TError,
@@ -584,8 +187,8 @@ export function useGetApiV10Permission<TData = Awaited<ReturnType<typeof getApiV
       >, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10Permission<TData = Awaited<ReturnType<typeof getApiV10Permission>>, TError = ErrorType<unknown>>(
- params?: GetApiV10PermissionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>> & Pick<
+export function useGetApiV10Permission<TData = Awaited<ReturnType<typeof getApiV10Permission>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApiV10Permission>>,
           TError,
@@ -594,20 +197,20 @@ export function useGetApiV10Permission<TData = Awaited<ReturnType<typeof getApiV
       >, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApiV10Permission<TData = Awaited<ReturnType<typeof getApiV10Permission>>, TError = ErrorType<unknown>>(
- params?: GetApiV10PermissionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+export function useGetApiV10Permission<TData = Awaited<ReturnType<typeof getApiV10Permission>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get all permissions
+ * @summary Get permission registry
  */
 
-export function useGetApiV10Permission<TData = Awaited<ReturnType<typeof getApiV10Permission>>, TError = ErrorType<unknown>>(
- params?: GetApiV10PermissionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+export function useGetApiV10Permission<TData = Awaited<ReturnType<typeof getApiV10Permission>>, TError = ErrorType<UnauthorizedResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getGetApiV10PermissionQueryOptions(params,options)
+  const queryOptions = getGetApiV10PermissionQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -617,14 +220,14 @@ export function useGetApiV10Permission<TData = Awaited<ReturnType<typeof getApiV
 }
 
 /**
- * @summary Get all permissions
+ * @summary Get permission registry
  */
-export const prefetchGetApiV10PermissionQuery = async <TData = Awaited<ReturnType<typeof getApiV10Permission>>, TError = ErrorType<unknown>>(
- queryClient: QueryClient, params?: GetApiV10PermissionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
+export const prefetchGetApiV10PermissionQuery = async <TData = Awaited<ReturnType<typeof getApiV10Permission>>, TError = ErrorType<UnauthorizedResponse>>(
+ queryClient: QueryClient,  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiV10Permission>>, TError, TData>>, request?: SecondParameter<typeof useCustomClient>}
 
   ): Promise<QueryClient> => {
 
-  const queryOptions = getGetApiV10PermissionQueryOptions(params,options)
+  const queryOptions = getGetApiV10PermissionQueryOptions(options)
 
   await queryClient.prefetchQuery(queryOptions);
 
@@ -633,67 +236,3 @@ export const prefetchGetApiV10PermissionQuery = async <TData = Awaited<ReturnTyp
 
 
 
-/**
- * Sync permissions từ file config vào database. Chỉ system_admin mới có quyền.
- * @summary Sync permissions from config
- */
-export const postApiV10PermissionSync = (
-    
- options?: SecondParameter<typeof useCustomClient>,signal?: AbortSignal
-) => {
-      
-      
-      return useCustomClient<void>(
-      {url: `/api/v1.0/permission/sync`, method: 'POST', signal
-    },
-      options);
-    }
-  
-
-
-export const getPostApiV10PermissionSyncMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV10PermissionSync>>, TError,void, TContext>, request?: SecondParameter<typeof useCustomClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof postApiV10PermissionSync>>, TError,void, TContext> => {
-
-const mutationKey = ['postApiV10PermissionSync'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-      
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiV10PermissionSync>>, void> = () => {
-          
-
-          return  postApiV10PermissionSync(requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type PostApiV10PermissionSyncMutationResult = NonNullable<Awaited<ReturnType<typeof postApiV10PermissionSync>>>
-    
-    export type PostApiV10PermissionSyncMutationError = ErrorType<unknown>
-
-    /**
- * @summary Sync permissions from config
- */
-export const usePostApiV10PermissionSync = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiV10PermissionSync>>, TError,void, TContext>, request?: SecondParameter<typeof useCustomClient>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof postApiV10PermissionSync>>,
-        TError,
-        void,
-        TContext
-      > => {
-
-      const mutationOptions = getPostApiV10PermissionSyncMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    

@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import useAuthStore from "@/store/useAuthStore";
+import { normalizePermissions } from "@/config/permissions";
 import useUserStore, { type AuthenticatedAdminUser } from "@/store/useUserStore";
 import { AuthShell, type AuthMode } from "./_components/auth-shell";
 
@@ -70,9 +71,7 @@ function normalizeUser(
     roles: Array.isArray(user.roles)
       ? user.roles.filter((v: unknown): v is string => typeof v === "string")
       : [],
-    permissions: Array.isArray(user.permissions)
-      ? user.permissions.filter((v: unknown): v is string => typeof v === "string")
-      : [],
+    permissions: normalizePermissions(user.permissions),
     status: user.status ?? null,
     last_login_at: user.last_login_at ?? null,
     must_change_password: mustChangePassword,

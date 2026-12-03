@@ -4,25 +4,9 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import useAuthStore from "@/store/useAuthStore";
 import useUserStore from "@/store/useUserStore";
-import { usePermission } from "@/hooks/usePermission";
+import { getFirstAllowedAdminRoute } from "@/config/permissions";
 import { Loader2, ShieldX, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-// Thứ tự ưu tiên các trang admin mặc định
-const ADMIN_LANDING_ROUTES = [
-  { path: "/admin/dashboard", permission: "dashboard:read" as const },
-  { path: "/admin/news", permission: "posts:read" as const },
-  { path: "/admin/base-config", permission: "settings:read" as const },
-  { path: "/admin/users", permission: "users:read" as const },
-  { path: "/admin/password-reset-requests", permission: "users:read" as const },
-  { path: "/admin/roles", permission: "roles:read" as const },
-  { path: "/admin/advertisements", permission: "advertisements:read" as const },
-  { path: "/admin/media", permission: "files:read" as const },
-  { path: "/admin/tags", permission: "tags:read" as const },
-  { path: "/admin/videos", permission: "videos:read" as const },
-  { path: "/admin/members", permission: "members:read" as const },
-  { path: "/admin/contact-management", permission: "contact:read" as const },
-];
 
 export default function AdminPage() {
   const router = useRouter();
@@ -30,46 +14,18 @@ export default function AdminPage() {
   const hasHydrated = useAuthStore((state) => state._hasHydrated);
   const isLoggedIn = useAuthStore((state) => state.appIsLoggedIn);
 
-  const hasDashboard = usePermission("dashboard", "read");
-  const hasPosts = usePermission("posts", "read");
-  const hasSettings = usePermission("settings", "read");
-  const hasUsers = usePermission("users", "read");
-  const hasRoles = usePermission("roles", "read");
-  const hasAds = usePermission("advertisements", "read");
-  const hasFiles = usePermission("files", "read");
-  const hasTags = usePermission("tags", "read");
-  const hasVideos = usePermission("videos", "read");
-  const hasMembers = usePermission("members", "read");
-  const hasContact = usePermission("contact", "read");
-
-  const permissionMap: Record<string, boolean> = {
-    "dashboard:read": hasDashboard,
-    "posts:read": hasPosts,
-    "settings:read": hasSettings,
-    "users:read": hasUsers,
-    "roles:read": hasRoles,
-    "advertisements:read": hasAds,
-    "files:read": hasFiles,
-    "tags:read": hasTags,
-    "videos:read": hasVideos,
-    "members:read": hasMembers,
-    "contact:read": hasContact,
-  };
+  // Trang admin đầu tiên user có quyền VIEW (thứ tự trong ADMIN_LANDING_ROUTES)
+  const firstAllowed = appUser ? getFirstAllowedAdminRoute() : undefined;
 
   useEffect(() => {
     if (!hasHydrated || !isLoggedIn) return;
     if (appUser?.must_change_password) return; // AuthGuard sẽ xử lý
 
-    // Tìm trang admin đầu tiên user có quyền
-    const firstAllowed = ADMIN_LANDING_ROUTES.find(
-      (route) => permissionMap[route.permission],
-    );
-
     if (firstAllowed) {
-      router.replace(firstAllowed.path);
+      router.replace(firstAllowed);
     }
     // Nếu không có quyền gì → stay on /admin, render no-access message
-  }, [hasHydrated, isLoggedIn, appUser, router]);
+  }, [hasHydrated, isLoggedIn, appUser, firstAllowed, router]);
 
   // Loading
   if (!hasHydrated || !isLoggedIn) {
@@ -89,13 +45,8 @@ export default function AdminPage() {
     );
   }
 
-  // Kiểm tra có quyền gì không
-  const hasAnyPermission = ADMIN_LANDING_ROUTES.some(
-    (route) => permissionMap[route.permission],
-  );
-
   // Nếu có quyền → loading (đang redirect)
-  if (hasAnyPermission) {
+  if (firstAllowed) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f8fbff]">
         <Loader2 className="h-8 w-8 animate-spin text-[#063e8e]" />

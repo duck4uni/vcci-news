@@ -168,7 +168,7 @@ export function UserTable({
                     {user.updated_at ? formatDate(user.updated_at) : "—"}
                   </TableCell>
                   <TableCell className="py-3 text-center">
-                    <PermissionGate required="users:write">
+                    <PermissionGate module="USERS" action="UPDATE">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button
@@ -184,10 +184,12 @@ export function UserTable({
                             <UserCog className="mr-2 h-4 w-4" />
                             Chỉnh sửa
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleOpenRoleDialog(user)}>
-                            <Shield className="mr-2 h-4 w-4" />
-                            Gán vai trò
-                          </DropdownMenuItem>
+                          <PermissionGate module="ROLES" action="UPDATE">
+                            <DropdownMenuItem onClick={() => handleOpenRoleDialog(user)}>
+                              <Shield className="mr-2 h-4 w-4" />
+                              Gán vai trò
+                            </DropdownMenuItem>
+                          </PermissionGate>
                           <DropdownMenuItem onClick={() => handleResetPassword(user)}>
                             <RefreshCw className="mr-2 h-4 w-4" />
                             Reset mật khẩu
@@ -209,7 +211,7 @@ export function UserTable({
                               </>
                             )}
                           </DropdownMenuItem>
-                          <PermissionGate required="users:delete">
+                          <PermissionGate module="USERS" action="DELETE">
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                               onClick={() => onRequestDelete(user)}

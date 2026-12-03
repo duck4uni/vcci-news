@@ -10,9 +10,14 @@ import { AdminHeader } from '@/components/layout/admin/admin-header';
 import { useSidebarStore } from '@/hooks/use-admin-sidebar';
 import { cn } from '@/lib/utils';
 import { useEffect } from 'react';
+import { AbilityProvider } from '@casl/react';
+import { ability } from '@/config/casl/ability';
+import { AutoPagePermissionGuard } from '@/components/shared/admin-permission-guard';
+import { useSyncCurrentUser } from '@/hooks/useSyncCurrentUser';
 
 function AdminShell({ children }: { children: React.ReactNode }) {
   const { close, isOpen } = useSidebarStore();
+  useSyncCurrentUser();
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 1023px)');
@@ -44,7 +49,9 @@ function AdminShell({ children }: { children: React.ReactNode }) {
         )}
       >
         <AdminHeader />
-        <main className="px-4 py-4 lg:px-6 lg:py-6">{children}</main>
+        <main className="px-4 py-4 lg:px-6 lg:py-6">
+          <AutoPagePermissionGuard>{children}</AutoPagePermissionGuard>
+        </main>
       </div>
     </div>
   );
@@ -63,5 +70,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     return <AdminAuthLoadingScreen />;
   }
 
-  return <AdminShell>{children}</AdminShell>;
+  return (
+    <AbilityProvider value={ability}>
+      <AdminShell>{children}</AdminShell>
+    </AbilityProvider>
+  );
 }

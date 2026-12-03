@@ -5,6 +5,8 @@
  * Generated API documentation
  * OpenAPI spec version: 1.0.0
  */
+import type { LoginResponseUser } from './loginResponseUser';
+import type { LoginResponseSession } from './loginResponseSession';
 
 export interface LoginResponse {
   /** JWT access token */
@@ -16,4 +18,7 @@ export interface LoginResponse {
   /** Refresh token expiration time in seconds */
   refresh_expires_in: number;
   token_type: string;
+  user?: LoginResponseUser;
+  session?: LoginResponseSession;
+  must_change_password?: boolean;
 }

@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { createJSONStorage, devtools, persist } from "zustand/middleware";
 import useAuthStore from "@/store/useAuthStore";
+import { normalizePermissions, updateCaslAbility } from "@/config/permissions";
+import type { Permission } from "@/lib/types/permissions";
 
 export interface AuthenticatedAdminUser {
   id: string;
@@ -9,7 +11,8 @@ export interface AuthenticatedAdminUser {
   first_name: string | null;
   last_name: string | null;
   roles: string[];
-  permissions: string[];
+  /** Quyền hiệu lực dạng {module, action} (từ /auth/me) */
+  permissions: Permission[];
   status: string | null;
   last_login_at: string | null;
   must_change_password?: boolean;
@@ -31,10 +34,14 @@ const useUserStore = create<UserStoreStateType>()(
         _hasHydrated: false,
         setHasHydrated: (hasHydrated = true) =>
           set(() => ({ _hasHydrated: hasHydrated })),
-        setAppUser: (user: AuthenticatedAdminUser | null) =>
-          set(() => ({ appUser: user })),
-        clearUser: () =>
-          set(() => ({ appUser: null })),
+        setAppUser: (user: AuthenticatedAdminUser | null) => {
+          updateCaslAbility(user);
+          set(() => ({ appUser: user }));
+        },
+        clearUser: () => {
+          updateCaslAbility(null);
+          set(() => ({ appUser: null }));
+        },
       }),
       {
         name: "app-user-storage",
@@ -64,6 +71,14 @@ const useUserStore = create<UserStoreStateType>()(
           },
         })),
         partialize: (state) => ({ appUser: state.appUser }),
+        merge: (persistedState, currentState) => {
+          const stored = (persistedState as Partial<UserStoreStateType> | undefined)?.appUser ?? null;
+          // Dữ liệu cũ (permissions dạng "resource:action") bị loại bởi normalizePermissions;
+          // admin layout sẽ refresh lại từ /auth/me.
+          const appUser = stored ? { ...stored, permissions: normalizePermissions(stored.permissions) } : null;
+          updateCaslAbility(appUser);
+          return { ...currentState, appUser };
+        },
         onRehydrateStorage: () => {
           return (state: UserStoreStateType | undefined, error: unknown) => {
             if (error) {
