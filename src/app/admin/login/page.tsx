@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import useAuthStore from "@/store/useAuthStore";
 import useUserStore, { type AuthenticatedAdminUser } from "@/store/useUserStore";
 import { AuthShell, type AuthMode } from "./_components/auth-shell";
@@ -412,13 +413,13 @@ function AdminLoginPageContent() {
             <Label htmlFor="forgot-note" className="text-gray-700">
               Ghi chú (tùy chọn)
             </Label>
-            <textarea
+            <Textarea
               id="forgot-note"
               value={forgotNote}
               onChange={(event) => setForgotNote(event.target.value)}
               placeholder="VD: Tên của bạn, lý do quên mật khẩu, số điện thoại liên hệ..."
-              rows={3}
-              className={`${authFieldClassName} resize-none`}
+              rows={4}
+              className={`${authFieldClassName} h-auto min-h-[110px] resize-y px-3 py-2.5`}
             />
           </div>
 
