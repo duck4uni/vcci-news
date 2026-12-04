@@ -315,7 +315,7 @@ export async function Events() {
                 href={item.externalLink}
                 className="group flex flex-1 cursor-pointer items-center gap-3 rounded-[14px] bg-white/10 p-2.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] backdrop-blur-sm transition-colors hover:bg-white/14"
               >
-                <div className="h-[64px] w-[64px] shrink-0 overflow-hidden rounded-[14px]">
+                <div className="h-[64px] w-[64px] shrink-0 overflow-hidden rounded-md">
                   <Image
                     src={item.thumbnail?.url ?? sideFallbacks[index] ?? featuredFallback}
                     alt={item.thumbnail?.alt || item.title}

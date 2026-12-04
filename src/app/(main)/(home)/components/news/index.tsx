@@ -334,9 +334,9 @@ export function News() {
                 <Link
                   key={news.id}
                   href={news.externalLink}
-                  className="group flex flex-1 cursor-pointer items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-4 py-2.5 shadow-[0_8px_24px_rgba(31,59,124,0.08)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(31,59,124,0.12)]"
+                  className="group flex cursor-pointer items-center gap-3 p-3.5 rounded-[16px] border border-[#dbe4f2] bg-white shadow-[0_8px_24px_rgba(31,59,124,0.08)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(31,59,124,0.12)]"
                 >
-                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-[14px]">
+                  <div className="h-22 w-22 shrink-0 overflow-hidden rounded-md">
                     <Image
                       src={news.thumbnail?.url ?? "/thumbnail.png"}
                       alt={news.thumbnail?.alt || news.title}
@@ -443,9 +443,9 @@ export function News() {
               <Link
                 key={news.id}
                 href={news.externalLink}
-                className="group flex cursor-pointer items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-4 py-2.5 shadow-[0_8px_24px_rgba(31,59,124,0.08)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(31,59,124,0.12)]"
+                className="group flex cursor-pointer items-center gap-3 rounded-[16px] border border-[#dbe4f2] bg-white px-3 py-3 shadow-[0_8px_24px_rgba(31,59,124,0.08)] transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(31,59,124,0.12)]"
               >
-                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-[14px]">
+                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-md">
                   <Image
                     src={news.thumbnail?.url ?? "/thumbnail.png"}
                     alt={news.thumbnail?.alt || news.title}
