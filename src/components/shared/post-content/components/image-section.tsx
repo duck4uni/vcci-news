@@ -44,7 +44,7 @@ export function ImageSection({ section }: { section: DynamicPostContentSection }
                 alt={image.alt || image.name || "Hình ảnh bài viết"}
                 width={1200}
                 height={800}
-                className="h-auto w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                className="aspect-[3/2] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
               />
               {item.caption ? (
                 <figcaption className="mt-2 text-center text-sm text-gray-600">
